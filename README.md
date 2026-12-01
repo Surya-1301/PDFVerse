@@ -35,7 +35,7 @@ PDFVerse is crafted with an **Apple Fluid UI** design system:
 
 ## Android App
 
-![PDFVerse Download](docs/screenshots/app.png)
+![PDFVerse Download](public/screenshots/app.png)
 
 PDFVerse is also available as a native Android app — all 43 tools wrapped with **Capacitor 8**.
 
@@ -107,17 +107,17 @@ Every tool has its own dedicated page with step-by-step instructions, FAQs, and 
 
 ### Home
 
-![PDFVerse home page](docs/screenshots/home.png)
+![PDFVerse home page](public/screenshots/home.png)
 
 ### Tool page
 
-![ PDF tool page](docs/screenshots/tool-page.png)
+![ PDF tool page](public/screenshots/tool-page.png)
 ---
-![ PDF tool page](docs/screenshots/tool--page.png)
+![ PDF tool page](public/screenshots/tool--page.png)
 
 ### PDF Editor
 
-![PDF Editor](docs/screenshots/pdf-editor.png)
+![PDF Editor](public/screenshots/pdf-editor.png)
 
 ---
 
