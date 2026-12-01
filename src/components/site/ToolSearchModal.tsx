@@ -78,52 +78,53 @@ export default function ToolSearchModal({ open, onClose }: ToolSearchModalProps)
     <div
       ref={dialogRef}
       onClick={handleBackdrop}
-      className="fixed inset-0 z-[9999] flex items-start justify-center bg-black/50 backdrop-blur-sm pt-[12vh] sm:pt-[16vh]"
+      className="fixed inset-0 z-[9999] flex items-start justify-center bg-black/45 pt-[12vh] backdrop-blur-md sm:pt-[16vh]"
     >
       <div
-        className="relative w-full max-w-lg mx-4 overflow-hidden rounded-2xl shadow-2xl border"
-        style={{
-          background: "var(--bg)",
-          borderColor: "var(--border)",
-        }}
+        className="apple-glass-elevated apple-pop-in relative mx-4 w-full max-w-lg overflow-hidden rounded-[22px]"
       >
-        {/* Search input */}
-        <div className="flex items-center gap-3 border-b px-4 py-3"
-          style={{ borderColor: "var(--border)" }}
+        {/* Spotlight Search input */}
+        <div
+          className="flex items-center gap-3 border-b px-4 py-3.5"
+          style={{ borderColor: "var(--glass-border)" }}
         >
-          <Search size={18} className="shrink-0 opacity-50" style={{ color: "var(--text-2)" }} />
+          <Search size={18} className="shrink-0" style={{ color: "var(--accent)" }} />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools…"
-            className="flex-1 bg-transparent text-sm outline-none placeholder:opacity-50"
+            placeholder="Search PDF tools…"
+            className="flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:opacity-50"
             style={{ color: "var(--text-1)" }}
           />
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="search-clear-btn rounded-md p-1 transition-colors"
+              className="apple-press search-clear-btn rounded-full p-1 transition-colors"
               aria-label="Clear search"
             >
-              <X size={14} className="opacity-60" style={{ color: "var(--text-2)" }} />
+              <X size={14} className="opacity-70" style={{ color: "var(--text-2)" }} />
             </button>
           )}
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-xs font-medium opacity-50"
-            style={{ color: "var(--text-3)" }}
+            className="apple-press rounded-lg border px-2 py-0.5 text-[11px] font-semibold"
+            style={{
+              borderColor: "var(--glass-border)",
+              color: "var(--text-3)",
+              background: "color-mix(in srgb, var(--text-1) 4%, transparent)",
+            }}
           >
             ESC
           </button>
         </div>
 
         {/* Results */}
-        <div className="max-h-[50vh] overflow-y-auto overscroll-contain p-2">
+        <div className="max-h-[52vh] overflow-y-auto overscroll-contain p-2">
           {results.length === 0 && (
-            <p className="py-8 text-center text-sm opacity-50" style={{ color: "var(--text-2)" }}>
-              No tools match "<span className="font-medium">{query}</span>"
+            <p className="py-10 text-center text-sm" style={{ color: "var(--text-3)" }}>
+              No tools match "<span className="font-medium" style={{ color: "var(--text-1)" }}>{query}</span>"
             </p>
           )}
 
@@ -136,32 +137,30 @@ export default function ToolSearchModal({ open, onClose }: ToolSearchModalProps)
                 key={tool.slug}
                 to={dest}
                 onClick={onClose}
-                className="search-result-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors"
+                className="apple-press search-result-item flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-colors"
                 style={{ color: "var(--text-1)" }}
               >
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                   style={{
-                    background:
-                      "color-mix(in srgb, var(--accent) 12%, transparent)",
+                    background: "var(--accent-light)",
                   }}
                 >
-                  <Icon size={16} style={{ color: "var(--accent)" }} />
+                  <Icon size={17} style={{ color: "var(--accent)" }} />
                 </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block truncate font-medium">{tool.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{tool.title}</span>
                   <span
-                    className="block truncate text-xs opacity-60"
+                    className="block truncate text-xs"
                     style={{ color: "var(--text-2)" }}
                   >
                     {tool.description}
                   </span>
                 </span>
                 <span
-                  className="hidden sm:inline-block shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide opacity-60"
+                  className="hidden shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide sm:inline-block"
                   style={{
-                    background:
-                      "color-mix(in srgb, var(--accent) 8%, transparent)",
+                    background: "var(--accent-light)",
                     color: "var(--accent)",
                   }}
                 >

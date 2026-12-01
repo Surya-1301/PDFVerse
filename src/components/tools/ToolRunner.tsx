@@ -29,7 +29,7 @@ function defaultValues(fields: Field[]): ToolValues {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500";
+  "w-full rounded-xl border border-[var(--glass-border)] bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20";
 
 const PDF_API_BASE_URL =
   import.meta.env.VITE_PDF_API_BASE_URL ||
@@ -1214,15 +1214,15 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
       : "";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+    <div className="grid items-stretch gap-6 lg:grid-cols-[0.95fr_1.05fr]">
       {/* ============ TOOL PANEL ============ */}
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
-        <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-primary-foreground">
-            {icon ?? <FileText className="h-4 w-4" />}
+      <div className="apple-glass-elevated flex flex-col rounded-[26px] p-4 sm:p-6">
+        <div className="mb-5 flex items-center gap-3.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-violet-600 text-primary-foreground shadow-sm">
+            {icon ?? <FileText className="h-4.5 w-4.5" />}
           </div>
           <div>
-            <h2 className="font-semibold text-white">{title}</h2>
+            <h2 className="font-semibold tracking-tight text-white">{title}</h2>
             <p className="text-xs text-slate-400">{description}</p>
           </div>
         </div>
@@ -1256,18 +1256,20 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
             event.preventDefault();
             void onPick(event.dataTransfer.files);
           }}
-          className="flex w-full flex-col items-center gap-3 rounded-2xl border border-dashed border-white/15 bg-slate-950 px-6 py-10 text-center transition hover:border-violet-500/50 hover:bg-violet-500/[0.06]"
+          className={`apple-press flex w-full flex-col items-center justify-center gap-3 rounded-[20px] border border-dashed border-white/15 bg-slate-950 px-6 py-10 text-center transition hover:border-violet-500/50 hover:bg-violet-500/[0.06] ${
+            files.length === 0 ? "flex-1 min-h-[200px]" : ""
+          }`}
           style={{
             backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
+            borderColor: 'var(--glass-border)',
             color: 'var(--text-1)',
           } as React.CSSProperties}
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600/20 text-violet-300" style={{
+          <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-violet-600/20 text-violet-300" style={{
             backgroundColor: 'var(--accent-light)',
             color: 'var(--accent)',
           }}>
-            <Upload className="h-4 w-4" />
+            <Upload className="h-5 w-5" />
           </span>
           <span className="text-base font-semibold text-white">
             Click to browse or drop {impl.multiple ? "files" : "a file"} here
@@ -1491,11 +1493,15 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
         ) : null}
 
         {fields.length > 0 ? (
-          <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {fields.map((field) => (
               <div
                 key={field.name}
-                className={field.type === "textarea" ? "sm:col-span-2" : undefined}
+                className={
+                  field.type === "textarea" || fields.length === 1
+                    ? "sm:col-span-2"
+                    : undefined
+                }
               >
                 <label
                   htmlFor={`field-${field.name}`}
@@ -1633,15 +1639,12 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-auto flex flex-wrap gap-3 pt-6">
           <button
             type="button"
             onClick={run}
             disabled={!canProcess}
-            className="inline-flex min-h-11 flex-[1.6] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:text-slate-400 sm:w-48 sm:flex-none"
-            style={{
-              backgroundColor: 'var(--accent)',
-            }}
+            className="apple-btn-primary inline-flex min-h-11 flex-[1.5] items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
@@ -1660,7 +1663,7 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
               clearSelectedPreviews();
               clearResults();
             }}
-            className="inline-flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10 sm:w-48 sm:flex-none"
+            className="apple-press inline-flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10"
           >
             <Eraser className="h-4 w-4 shrink-0" />
             Clear
@@ -1680,7 +1683,7 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
       </div>
 
       {/* ============ OUTPUT PANEL ============ */}
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-3 sm:p-5 lg:p-6">
+      <div className="apple-glass-elevated flex flex-col rounded-[26px] p-4 sm:p-6">
         <div className="flex items-start justify-between gap-3 sm:items-center">
           <div>
             <h2 className="text-base font-semibold text-white sm:text-lg">Result</h2>
@@ -1696,10 +1699,10 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
           ) : null}
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 flex flex-1 flex-col">
           {results.length > 0 ? (
             <>
-              <div className="rounded-xl border border-dashed bg-slate-950 p-2.5 sm:min-h-[420px] sm:p-5" style={{ borderColor: 'var(--border)' }}>
+              <div className="flex-1 rounded-[20px] border border-dashed bg-slate-950 p-2.5 sm:min-h-[360px] sm:p-5" style={{ borderColor: 'var(--glass-border)' }}>
                 {/* Mobile result: same compact file row style as the upload list. */}
                 <div className="space-y-2 md:hidden">
                   {results.map((file) => {
@@ -1853,7 +1856,7 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
               </div>
             </>
           ) : (
-            <div className="flex min-h-[300px] items-center justify-center rounded-xl border border-dashed bg-slate-950 px-5 py-10 text-center text-sm sm:min-h-[420px]" style={{ borderColor: 'var(--border)', color: 'var(--text-3)' }}>
+            <div className="flex min-h-[280px] flex-1 items-center justify-center rounded-[20px] border border-dashed bg-slate-950 px-5 py-10 text-center text-sm sm:min-h-[360px]" style={{ borderColor: 'var(--glass-border)', color: 'var(--text-3)' }}>
               <div className="max-w-xs">
                 <FileText className="mx-auto mb-3 h-10 w-10" style={{ color: 'var(--accent)' }} />
                 <p className="font-medium" style={{ color: 'var(--text-2)' }}>No output yet</p>

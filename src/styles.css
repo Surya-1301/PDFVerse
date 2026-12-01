@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 /* ======================================================
-   TAILWIND v4 THEME — custom semantic tokens
+   TAILWIND v4 THEME — Apple Fluid UI semantic tokens
    ====================================================== */
 @theme {
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
   /* Semantic colors — overridden by [data-accent] and [data-theme] */
   --color-primary: #7c3aed;
   --color-primary-foreground: #ffffff;
-  --color-surface: #0f172a;
-  --color-surface-hover: #1e293b;
-  --color-surface-fg: #f8fafc;
-  --color-muted: #1e293b;
-  --color-muted-fg: #94a3b8;
-  --color-muted-fg-dim: #64748b;
-  --color-border-base: rgba(255, 255, 255, 0.10);
-  --color-bg-base: #020617;
+  --color-surface: #141418;
+  --color-surface-hover: #1e1e24;
+  --color-surface-fg: #f5f5f7;
+  --color-muted: #1e1e24;
+  --color-muted-fg: #a1a1a6;
+  --color-muted-fg-dim: #6e6e73;
+  --color-border-base: rgba(255, 255, 255, 0.11);
+  --color-bg-base: #000000;
 
   /* Category icon colors */
   --color-ci-edit-bg: #8b5cf61a;
@@ -30,6 +30,15 @@
   --color-ci-cfv-fg: #fbbf24;
   --color-ci-sec-bg: #ef44441a;
   --color-ci-sec-fg: #f87171;
+}
+
+/* ======================================================
+   APPLE FLUID MOTION & MATERIAL TOKENS
+   ====================================================== */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ======================================================
@@ -109,59 +118,67 @@
 }
 
 /* ======================================================
-   DARK MODE — data-theme="dark" (default)
+   DARK MODE — data-theme="dark" (default, Apple Obsidian)
    ====================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces — match original slate-950 */
-  --bg: #020617;
-  --surface: #0f172a;
-  --surface-hover: #1e293b;
-  --border: rgba(255, 255, 255, 0.10);
+  /* Surfaces — Apple macOS/iOS dark obsidian */
+  --bg: #050508;
+  --surface: #141419;
+  --surface-hover: #1e1e26;
+  --border: rgba(255, 255, 255, 0.11);
 
-  /* Text — match original slate-50 */
-  --text-1: #f8fafc;
-  --text-2: #94a3b8;
-  --text-3: #64748b;
+  /* Liquid Glass materials */
+  --glass-bg: rgba(22, 22, 29, 0.72);
+  --glass-bg-elevated: rgba(30, 30, 38, 0.80);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 10px 36px -8px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+
+  /* Text — Apple dark hierarchy */
+  --text-1: #f5f5f7;
+  --text-2: #a1a1a6;
+  --text-3: #6e6e73;
 
   /* Tailwind v4 theme tokens */
-  --color-bg-base: #020617;
-  --color-surface: #0f172a;
-  --color-surface-hover: #1e293b;
-  --color-surface-fg: #f8fafc;
-  --color-muted: #1e293b;
-  --color-muted-fg: #94a3b8;
-  --color-muted-fg-dim: #64748b;
-  --color-border-base: rgba(255, 255, 255, 0.10);
+  --color-bg-base: #050508;
+  --color-surface: #141419;
+  --color-surface-hover: #1e1e26;
+  --color-surface-fg: #f5f5f7;
+  --color-muted: #1c1c24;
+  --color-muted-fg: #a1a1a6;
+  --color-muted-fg-dim: #6e6e73;
+  --color-border-base: rgba(255, 255, 255, 0.11);
 
   /* shadcn-style semantic tokens */
-  --background: #020617;
-  --foreground: #f8fafc;
+  --background: #050508;
+  --foreground: #f5f5f7;
   --primary: var(--accent);
   --primary-foreground: #ffffff;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  --muted: #1c1c24;
+  --muted-foreground: #a1a1a6;
   --accent-bg: var(--accent-light);
   --accent-fg: var(--accent);
   --border-color: var(--border);
-  --input: #1e293b;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --destructive: #ef4444;
+  --input: #1c1c24;
+  --card: #141419;
+  --card-foreground: #f5f5f7;
+  --destructive: #ff453a;
 
   /* Category icon backgrounds */
-  --ci-edit-bg: rgba(124, 58, 237, 0.12);
+  --ci-edit-bg: rgba(124, 58, 237, 0.14);
   --ci-edit-fg: #a78bfa;
-  --ci-org-bg: rgba(59, 130, 246, 0.12);
+  --ci-org-bg: rgba(59, 130, 246, 0.14);
   --ci-org-fg: #60a5fa;
-  --ci-cvt-bg: rgba(16, 185, 129, 0.12);
+  --ci-cvt-bg: rgba(16, 185, 129, 0.14);
   --ci-cvt-fg: #34d399;
-  --ci-cfv-bg: rgba(245, 158, 11, 0.12);
+  --ci-cfv-bg: rgba(245, 158, 11, 0.14);
   --ci-cfv-fg: #fbbf24;
-  --ci-sec-bg: rgba(239, 68, 68, 0.12);
+  --ci-sec-bg: rgba(239, 68, 68, 0.14);
   --ci-sec-fg: #f87171;
 
   --color-ci-edit-bg: #7c3aed1a;
@@ -177,47 +194,55 @@
 }
 
 /* ======================================================
-   LIGHT MODE — data-theme="light"
+   LIGHT MODE — data-theme="light" (Apple Frosted Canvas)
    ====================================================== */
 
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces */
-  --bg: #ffffff;
+  /* Surfaces — Apple #f5f5f7 canvas with pure frosted white cards */
+  --bg: #f5f5f7;
   --surface: #ffffff;
-  --surface-hover: #f1f5f9;
-  --border: #e2e8f0;
+  --surface-hover: #f0f0f5;
+  --border: rgba(0, 0, 0, 0.08);
 
-  /* Text */
-  --text-1: #0f172a;
-  --text-2: #475569;
-  --text-3: #64748b;
+  /* Liquid Glass materials */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.07), 0 2px 8px -2px rgba(0, 0, 0, 0.04);
+
+  /* Text — Apple light hierarchy */
+  --text-1: #1d1d1f;
+  --text-2: #515154;
+  --text-3: #86868b;
 
   /* Tailwind v4 theme tokens */
-  --color-bg-base: #f8fafc;
+  --color-bg-base: #f5f5f7;
   --color-surface: #ffffff;
-  --color-surface-hover: #f1f5f9;
-  --color-surface-fg: #0f172a;
-  --color-muted: #f1f5f9;
-  --color-muted-fg: #475569;
-  --color-muted-fg-dim: #64748b;
-  --color-border-base: #e2e8f0;
+  --color-surface-hover: #f0f0f5;
+  --color-surface-fg: #1d1d1f;
+  --color-muted: #e8e8ed;
+  --color-muted-fg: #515154;
+  --color-muted-fg-dim: #86868b;
+  --color-border-base: rgba(0, 0, 0, 0.08);
 
   /* shadcn-style semantic tokens */
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
   --primary: var(--accent);
   --primary-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
+  --muted: #e8e8ed;
+  --muted-foreground: #515154;
   --accent-bg: var(--accent-light);
   --accent-fg: var(--accent);
-  --border-color: #e2e8f0;
-  --input: #e2e8f0;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.08);
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --destructive: #dc2626;
+  --card-foreground: #1d1d1f;
+  --destructive: #ff3b30;
 
   /* Category icon backgrounds */
   --ci-edit-bg: #f5f3ff;
@@ -302,12 +327,13 @@
 }
 
 /* ======================================================
-   BASE STYLES
+   BASE STYLES — Apple Fluid Typography & Canvas
    ====================================================== */
 
 html {
   background: var(--bg);
-  transition: background 0.3s, color 0.3s;
+  transition: background 0.35s var(--ease-apple), color 0.35s var(--ease-apple);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -319,15 +345,182 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--bg);
   color: var(--text-1);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   /* Kill the grey tap flash inside the Android WebView. */
   -webkit-tap-highlight-color: transparent;
   /* Prevent double-tap zoom + rubber-band overscroll in the app shell. */
   touch-action: manipulation;
   overscroll-behavior-y: none;
-  transition: background 0.3s, color 0.3s;
+  transition: background 0.35s var(--ease-apple), color 0.35s var(--ease-apple);
+}
+
+/* ======================================================
+   APPLE FLUID UI — LIQUID GLASS & SPRING MOTION
+   ====================================================== */
+
+@keyframes apple-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes apple-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.apple-pop-in {
+  animation: apple-pop-in 0.28s var(--ease-spring) both;
+}
+
+.apple-fade-up {
+  animation: apple-fade-up 0.42s var(--ease-spring) both;
+}
+
+/* Frosted Liquid Glass surfaces */
+.apple-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.apple-glass-elevated {
+  background: var(--glass-bg-elevated);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.apple-glass-subtle {
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+}
+
+/* Tactile Apple Fluid Card */
+.apple-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 4px 18px -6px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 0.32s var(--ease-spring),
+    box-shadow 0.32s var(--ease-spring),
+    border-color 0.25s var(--ease-apple),
+    background-color 0.25s var(--ease-apple);
+}
+
+.apple-card:hover {
+  transform: translateY(-3px) scale(1.006);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--glass-border));
+  box-shadow:
+    var(--glass-highlight),
+    0 14px 34px -10px color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.22));
+}
+
+.apple-card:active {
+  transform: scale(0.985);
+}
+
+/* Tactile spring press for buttons & pills */
+.apple-press {
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.2s var(--ease-apple),
+    border-color 0.2s var(--ease-apple),
+    box-shadow 0.25s var(--ease-spring),
+    filter 0.2s var(--ease-apple);
+}
+
+.apple-press:active {
+  transform: scale(0.965);
+}
+
+/* Primary Apple Pill / Squircle CTA */
+.apple-btn-primary {
+  background: var(--accent-gradient);
+  color: var(--primary-foreground) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 20px -4px var(--accent-glow);
+  transition:
+    transform 0.28s var(--ease-spring),
+    box-shadow 0.28s var(--ease-spring),
+    filter 0.22s var(--ease-apple);
+}
+
+.apple-btn-primary:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -4px var(--accent-glow);
+}
+
+.apple-btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* Secondary Glass Pill */
+.apple-btn-secondary {
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  color: var(--text-1);
+  box-shadow: var(--glass-highlight);
+  transition:
+    transform 0.24s var(--ease-spring),
+    background-color 0.2s var(--ease-apple),
+    border-color 0.2s var(--ease-apple);
+}
+
+.apple-btn-secondary:hover {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-border));
+}
+
+.apple-btn-secondary:active {
+  transform: scale(0.97);
+}
+
+/* Subtle tabular numbers for counts & badges */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-pop-in,
+  .apple-fade-up {
+    animation: none !important;
+  }
+  .apple-card,
+  .apple-press,
+  .apple-btn-primary,
+  .apple-btn-secondary {
+    transition: none !important;
+  }
 }
 
 * {
@@ -606,9 +799,9 @@ button.bg-emerald-600,
    NOT overridden here so the page honors the user's selected accent
    (rose/sky/emerald/amber/violet) in dark mode just like in light mode. */
 [data-theme="dark"] .pdfverse-exact-reference {
-  background-color: color-mix(in srgb, var(--accent) 4%, #020617) !important;
-  --surface: color-mix(in srgb, var(--accent) 8%, #0a0e1e);
-  --surface-hover: color-mix(in srgb, var(--accent) 10%, #12122c);
+  background-color: color-mix(in srgb, var(--accent) 4%, var(--bg)) !important;
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-hover: rgba(255, 255, 255, 0.065);
 }
 
 [data-theme="dark"] .pdfverse-exact-reference > .pointer-events-none.absolute {
@@ -638,11 +831,11 @@ button.bg-emerald-600,
   ) !important;
 }
 
-/* Main left/right panels: reference pixel ≈ #12122c (dark) / light surfaces. */
+/* Main left/right panels: Apple Fluid dark glass / light surfaces. */
 [data-theme="dark"] .pdfverse-exact-reference .bg-white\/\[0\.03\],
 [data-theme="dark"] .pdfverse-exact-reference .bg-white\/\[0\.035\],
 [data-theme="dark"] .pdfverse-exact-reference .bg-white\/\[0\.025\] {
-  background-color: color-mix(in srgb, var(--accent) 8%, #0a0e1e) !important;
+  background-color: var(--glass-bg) !important;
 }
 [data-theme="light"] .pdfverse-exact-reference .bg-white\/\[0\.03\],
 [data-theme="light"] .pdfverse-exact-reference .bg-white\/\[0\.035\],
@@ -650,11 +843,11 @@ button.bg-emerald-600,
   background-color: var(--surface) !important;
 }
 
-/* Upload/drop areas and controls use accent-tinted surface in dark mode. */
+/* Upload/drop areas and controls use subtle inset glass in dark mode. */
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-950,
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-950\/70,
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-950\/80 {
-  background-color: color-mix(in srgb, var(--accent) 6%, #0a0e1e) !important;
+  background-color: rgba(255, 255, 255, 0.03) !important;
 }
 [data-theme="light"] .pdfverse-exact-reference .bg-slate-950,
 [data-theme="light"] .pdfverse-exact-reference .bg-slate-950\/70,
@@ -662,19 +855,19 @@ button.bg-emerald-600,
   background-color: var(--surface) !important;
 }
 
-/* Empty result area: accent-tinted in dark mode. */
+/* Empty result area: subtle inset glass in dark mode. */
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-900\/40 {
-  background-color: color-mix(in srgb, var(--accent) 6%, #12122c) !important;
+  background-color: rgba(255, 255, 255, 0.03) !important;
 }
 [data-theme="light"] .pdfverse-exact-reference .bg-slate-900\/40 {
   background-color: var(--surface) !important;
 }
 
-/* Nested result controls accent-tinted in dark mode. */
+/* Nested result controls match Apple dark surface in dark mode. */
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-900\/60,
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-900\/80,
 [data-theme="dark"] .pdfverse-exact-reference .bg-slate-900 {
-  background-color: color-mix(in srgb, var(--accent) 8%, #0a0e1e) !important;
+  background-color: #16161d !important;
 }
 [data-theme="light"] .pdfverse-exact-reference .bg-slate-900\/60,
 [data-theme="light"] .pdfverse-exact-reference .bg-slate-900\/80,
@@ -708,6 +901,15 @@ button.bg-emerald-600,
 }
 [data-theme="dark"] .legal-page .via-slate-950 {
   --tw-gradient-via: color-mix(in srgb, var(--accent) 4%, var(--bg));
+}
+
+/* Apple Liquid Glass polish for legal page cards */
+.legal-page article.rounded-3xl,
+.legal-page .rounded-3xl.border,
+.legal-page .rounded-2xl.border {
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  box-shadow: var(--glass-highlight), 0 8px 28px -8px rgba(0, 0, 0, 0.16);
 }
 
 /* ======================================================

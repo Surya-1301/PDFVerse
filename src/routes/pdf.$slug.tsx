@@ -311,16 +311,16 @@ function PdfToolPage() {
 
   return (
     <section className="pdfverse-exact-reference relative min-h-screen overflow-hidden bg-bg-base">
-      {/* Background glow */}
-      <div className="pointer-events-none absolute left-1/2 top-0 -z-0 h-80 w-80 -translate-x-1/2 rounded-full blur-3xl" style={{ background: 'var(--accent-glow)' }} />
+      {/* Ambient Apple aurora glow */}
+      <div className="pointer-events-none absolute left-1/2 top-0 -z-0 h-80 w-96 -translate-x-1/2 rounded-full opacity-55 blur-3xl" style={{ background: 'var(--accent-glow)' }} />
 
       <Container className="relative py-12 sm:py-16">
 
         {/* =========================================================
             PAGE HEADER
         ========================================================== */}
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl" style={{ color: 'var(--text-1)' }}>
+        <div className="apple-fade-up mx-auto max-w-4xl text-center">
+          <h1 className="text-3xl font-bold tracking-[-0.025em] sm:text-5xl" style={{ color: 'var(--text-1)' }}>
             {title}
           </h1>
 
@@ -337,8 +337,7 @@ function PdfToolPage() {
           {/* Back button */}
           <a
             href={toolsBackHref}
-            className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 active:scale-[0.98]"
-            style={{ borderColor: 'var(--border)', background: 'color-mix(in srgb, var(--surface) 55%, transparent)', color: 'var(--text-2)' }}
+            className="apple-press apple-btn-secondary mb-6 inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to tools
@@ -360,7 +359,7 @@ function PdfToolPage() {
              PDF EDITOR
           ======================================================== */
           ) : isEditor ? (
-            <div className="overflow-hidden rounded-[2rem] border shadow-2xl" style={{ borderColor: 'var(--border)', background: 'color-mix(in srgb, var(--surface) 60%, transparent)' }}>
+            <div className="apple-glass-elevated overflow-hidden rounded-[28px]">
 
               <div className="flex flex-col items-center px-5 py-10 sm:px-8">
 
@@ -393,11 +392,10 @@ function PdfToolPage() {
                   onClick={() =>
                     inputRef.current?.click()
                   }
-                  className="inline-flex min-w-[280px] items-center justify-center gap-4 rounded-2xl px-7 py-4 text-lg font-bold transition hover:-translate-y-0.5"
-                  style={{ background: 'var(--accent)', color: 'var(--primary-foreground)', boxShadow: '0 4px 14px 0 var(--accent-glow)' }}
+                  className="apple-btn-primary inline-flex min-w-[280px] items-center justify-center gap-3.5 rounded-2xl px-7 py-3.5 text-lg font-semibold"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: 'color-mix(in srgb, var(--primary-foreground) 15%, transparent)' }}>
-                    <Upload className="h-6 w-6" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: 'color-mix(in srgb, var(--primary-foreground) 18%, transparent)' }}>
+                    <Upload className="h-5 w-5" />
                   </span>
 
                   <span>
@@ -419,10 +417,10 @@ function PdfToolPage() {
                       to: "/pdf-editor",
                     });
                   }}
-                  className="mt-5 inline-flex items-center gap-2 text-base font-medium transition hover:text-white"
-                  style={{ color: 'var(--text-3)' }}
+                  className="apple-press mt-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-white/[0.06]"
+                  style={{ color: 'var(--text-2)' }}
                 >
-                  <FilePlus2 className="h-5 w-5" />
+                  <FilePlus2 className="h-4 w-4" />
 
                   or start with a blank document
                 </button>
@@ -432,7 +430,7 @@ function PdfToolPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t px-5 py-5 text-xs sm:text-sm" style={{ borderColor: 'color-mix(in srgb, var(--accent) 20%, transparent)', background: 'color-mix(in srgb, var(--surface) 10%, transparent)', color: 'var(--text-3)' }}>
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 border-t px-5 py-4 text-xs font-medium sm:text-sm" style={{ borderColor: 'var(--glass-border)', background: 'color-mix(in srgb, var(--surface) 25%, transparent)', color: 'var(--text-2)' }}>
                 <span>
                   ✓ Edit existing text
                 </span>
@@ -469,6 +467,7 @@ function PdfToolPage() {
         <HowToUse
           title={`How to use ${title}`}
           subtitle=""
+          className="mt-15 !px-0"
           
           steps={
             isCompare

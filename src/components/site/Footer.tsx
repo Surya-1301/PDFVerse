@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, Download, FileText, Flag, Mail, ShieldCheck } from "lucide-react";
 import { isNative, openExternal } from "@/lib/native";
@@ -14,44 +15,55 @@ const footerLinks = [
 ];
 
 export default function Footer() {
+  const [nativeApp, setNativeApp] = useState(false);
+
+  useEffect(() => {
+    setNativeApp(isNative());
+  }, []);
+
+  const visibleLinks = nativeApp
+    ? footerLinks.filter((item) => item.label !== "Download app")
+    : footerLinks;
+
   return (
     <footer
+      className="border-t backdrop-blur-xl"
       style={{
         background: "color-mix(in srgb, var(--accent) 4%, var(--bg))",
+        borderColor: "color-mix(in srgb, var(--accent) 10%, var(--glass-border))",
       }}
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Brand */}
           <div>
             <Link
               to="/"
-              className="inline-flex items-center gap-3 text-base font-semibold tracking-tight"
+              className="apple-press inline-flex items-center gap-3 text-base font-semibold tracking-tight"
               style={{ color: "var(--text-1)" }}
             >
               <span>PDFVerse</span>
             </Link>
 
-            <p className="mt-1 text-xs" style={{ color: "var(--text-2)" }}>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-3)" }}>
               © {new Date().getFullYear()} PDFVerse. All rights reserved.
             </p>
           </div>
 
           {/* Footer Navigation */}
           <nav
-              aria-label="Footer navigation"
-             className="grid w-full grid-cols-3 justify-items-center gap-x-2 gap-y-4 sm:flex sm:w-auto sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-0"
->
-
-            {footerLinks.map((item) => {
+            aria-label="Footer navigation"
+            className="grid w-full grid-cols-3 justify-items-start gap-x-2 gap-y-2.5 sm:flex sm:w-auto sm:items-center sm:justify-between sm:gap-x-5 sm:gap-y-0"
+          >
+            {visibleLinks.map((item) => {
               const Icon = item.icon;
               const className =
-                "group inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors sm:gap-2 sm:text-sm";
+                "apple-press group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-1 text-xs font-medium transition-colors hover:bg-white/[0.06] sm:gap-2 sm:px-2.5 sm:text-sm";
               const style = { color: "var(--text-2)" };
               const content = (
                 <>
-                  <Icon className="h-4 w-4 shrink-0 transition-opacity group-hover:opacity-100 sm:h-4 sm:w-4" />
-                  <span>{item.label}</span>
+                  <Icon className="h-3.5 w-3.5 shrink-0 opacity-75 transition-opacity group-hover:opacity-100 sm:h-4 sm:w-4" />
+                  <span className="transition-colors group-hover:text-[var(--text-1)]">{item.label}</span>
                 </>
               );
 

@@ -29,6 +29,10 @@ export interface TextItem extends BaseItem {
   size: number;
   color: string;
   font: "Helvetica" | "Times" | "Courier";
+  /** pdf.js loaded font face name (e.g. g_d0_f1) for exact preview matching. */
+  loadedFontName?: string;
+  /** Clean font family name extracted from PDF font descriptor (e.g. "Graphik"). */
+  fontFamilyHint?: string;
   bold: boolean;
   italic: boolean;
   underline?: boolean;

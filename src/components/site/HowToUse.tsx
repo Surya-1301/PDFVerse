@@ -44,29 +44,27 @@ const progressFillStyles: React.CSSProperties = {
 function StepCard({ step, index }: { step: HowToUseStep; index: number }) {
   return (
     <div
-      className="how-to-use-card group relative rounded-2xl border bg-slate-950 p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-      style={{
-        borderColor: 'var(--border)',
-        boxShadow: '0 4px 12px -2px var(--accent-glow)',
-      }}
+      className="apple-card how-to-use-card group relative flex h-full flex-col rounded-[22px] p-6"
     >
-      <div className="absolute right-4 top-4 text-xs font-bold" style={{ color: 'var(--text-3)' }}>
+      <div className="tabular-nums absolute right-5 top-5 text-xs font-bold" style={{ color: 'var(--text-3)' }}>
         {String(index + 1).padStart(2, "0")}
       </div>
 
       <div
-        className="relative z-10 mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border transition duration-300 group-hover:scale-105"
+        className="relative z-10 mb-5 flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] border transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-105"
         style={iconBoxStyles}
       >
         {step.icon}
       </div>
 
-      <h3 className="text-base font-semibold" style={{ color: 'var(--text-1)' }}>{step.title}</h3>
+      <h3 className="text-base font-semibold tracking-tight" style={{ color: 'var(--text-1)' }}>{step.title}</h3>
 
-      <p className="mt-2 text-sm leading-6" style={{ color: 'var(--text-2)' }}>{step.description}</p>
+      <p className="mt-2 flex-1 text-sm leading-6" style={{ color: 'var(--text-2)' }}>{step.description}</p>
 
-      <div className="mt-5 h-1 w-10 overflow-hidden rounded-full" style={progressBgStyles}>
-        <div className="h-full w-full origin-left scale-x-0 rounded-full transition-transform duration-300 group-hover:scale-x-100" style={progressFillStyles} />
+      <div className="mt-auto pt-5">
+        <div className="h-1 w-10 overflow-hidden rounded-full" style={progressBgStyles}>
+          <div className="h-full w-full origin-left scale-x-0 rounded-full transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-x-100" style={progressFillStyles} />
+        </div>
       </div>
     </div>
   );
@@ -132,11 +130,7 @@ export function HowToUse({
           {steps.map((step, index) => (
             <div
               key={`${step.title}-mobile-${index}`}
-              className="group flex w-full items-center gap-4 rounded-2xl border bg-slate-950 p-4 shadow-[0_4px_12px_rgba(0,0,0,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-              style={{
-                borderColor: 'var(--border)',
-                boxShadow: '0 4px 12px -2px var(--accent-glow)',
-              }}
+              className="apple-card group flex w-full items-center gap-4 rounded-[20px] p-4"
             >
               {/* Accent-tinted icon (matches desktop StepCard) */}
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border transition duration-300 group-hover:scale-105 group-hover:border-violet-400/30"

@@ -50,6 +50,8 @@ export function linesToTextItems(lines: TextLine[], pageIndex: number): TextItem
       size: l.size,
       color: "#101828",
       font: l.font,
+      loadedFontName: l.loadedFontName,
+      fontFamilyHint: l.fontFamilyHint,
       bold: l.bold,
       italic: l.italic,
       underline: false,
@@ -71,6 +73,8 @@ export interface TextLine {
   text: string;
   size: number;
   font: "Helvetica" | "Times" | "Courier";
+  loadedFontName?: string;
+  fontFamilyHint?: string;
   bold: boolean;
   italic: boolean;
 }
@@ -86,6 +90,18 @@ function classify(fontName: string) {
       : "Helvetica";
 
   return { bold, italic, font };
+}
+
+/** Extract a clean CSS font-family hint from a PDF font name (e.g. "ABCDEF+Graphik-Regular" -> "Graphik"). */
+function extractFontFamilyHint(rawName: string): string | undefined {
+  const cleaned = (rawName || "")
+    .replace(/^[A-Z]{6}\+/, "")
+    .split(/[-_,]/)[0]
+    ?.replace(/(MT|PS|Std|Pro)$/i, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .trim();
+  if (!cleaned || /^g_d\d+_f\d+$/i.test(cleaned)) return undefined;
+  return cleaned;
 }
 
 /** The PDF's own font name (e.g. "Helvetica-Bold"), when pdf.js has resolved it. */
@@ -116,6 +132,8 @@ export async function extractLines(
     size: number;
     text: string;
     fontName: string;
+    loadedFontName?: string;
+    fontFamilyHint?: string;
   };
   const raw: Raw[] = [];
 
@@ -125,13 +143,16 @@ export async function extractLines(
     const size = Math.hypot(t[2] ?? 0, t[3] ?? 1);
     const skewed = Math.abs(t[1] ?? 0) > 0.01 || Math.abs(t[2] ?? 0) > 0.01;
     if (skewed) continue; // skip rotated / vertical text
-    raw.push({
+      const resolved = realFontName(page, it.fontName);
+      raw.push({
       x: t[4] ?? 0,
       baseline: t[5] ?? 0,
       w: it.width ?? 0,
       size,
       text: it.str,
-      fontName: `${realFontName(page, it.fontName)} ${styles?.[it.fontName]?.fontFamily ?? ""}`,
+      fontName: `${resolved} ${styles?.[it.fontName]?.fontFamily ?? ""}`,
+      loadedFontName: typeof it.fontName === "string" ? it.fontName : undefined,
+      fontFamilyHint: extractFontFamilyHint(resolved),
     });
   }
 
@@ -168,6 +189,8 @@ export async function extractLines(
         baseline: first.baseline,
         text,
         size: Math.round(size * 10) / 10,
+        loadedFontName: first.loadedFontName,
+        fontFamilyHint: first.fontFamilyHint,
         ...meta,
       });
     group = [];

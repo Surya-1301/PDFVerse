@@ -270,11 +270,17 @@ export async function buildPdf(
           });
         }
       } else if (item.type === "link") {
-        const [lx, ly] = mapPoint(item.x, item.y + item.h, rot, w, h);
+        const [lx1, ly1] = mapPoint(item.x, item.y, rot, w, h);
+        const [lx2, ly2] = mapPoint(item.x + item.w, item.y + item.h, rot, w, h);
         const annot = out.context.obj({
           Type: "Annot",
           Subtype: "Link",
-          Rect: [lx, ly, lx + item.w, ly + item.h],
+          Rect: [
+            Math.min(lx1, lx2),
+            Math.min(ly1, ly2),
+            Math.max(lx1, lx2),
+            Math.max(ly1, ly2),
+          ],
           Border: [0, 0, 0],
           A: out.context.obj({
             Type: "Action",

@@ -627,6 +627,7 @@ export function ComparePdf() {
             !secondFile
           }
           className="
+            apple-btn-primary
             inline-flex
             min-h-11
             flex-[1.6]
@@ -634,7 +635,7 @@ export function ComparePdf() {
             justify-center
             gap-2
             whitespace-nowrap
-            rounded-xl
+            rounded-2xl
             px-5
             py-2.5
             text-sm
@@ -1528,10 +1529,8 @@ function DiffList({
   return (
     <div
       className="
-        rounded-2xl
-        border
-        border-white/10
-        bg-slate-950
+        apple-card
+        rounded-[22px]
         p-4
       "
     >

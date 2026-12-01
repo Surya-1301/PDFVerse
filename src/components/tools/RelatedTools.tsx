@@ -42,7 +42,7 @@ export function RelatedTools({
 
   return (
     <section
-      className="mx-auto mt-16 w-full max-w-4xl px-2 sm:px-6 lg:px-8"
+      className="mx-auto mt-16 w-full max-w-6xl"
       aria-label={`Related PDF tools`}
     >
       <div
@@ -63,25 +63,21 @@ export function RelatedTools({
             <Link
               key={item.slug}
               to="/pdf-editor"
-              className="group flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
-              style={{
-                borderColor: "var(--border)",
-                background: "color-mix(in srgb, var(--bg) 60%, var(--bg-base))",
-              }}
+              className="apple-card group flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-[18px] px-4 py-3.5"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]"
                   style={{
                     background: "var(--accent-light)",
                     color: "var(--accent)",
                   }}
                 >
-                  <item.icon className="h-4 w-4" />
+                  <item.icon className="h-4.5 w-4.5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p
-                    className="truncate text-sm font-semibold transition-colors group-hover:underline"
+                    className="truncate text-sm font-semibold tracking-tight"
                     style={{ color: "var(--text-1)" }}
                   >
                     {item.title}
@@ -95,7 +91,7 @@ export function RelatedTools({
                 </div>
               </div>
               <ArrowRight
-                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                className="h-4 w-4 shrink-0 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:translate-x-1"
                 style={{ color: "var(--text-3)" }}
               />
             </Link>
@@ -104,25 +100,21 @@ export function RelatedTools({
               key={item.slug}
               to="/pdf/$slug"
               params={{ slug: item.slug }}
-              className="group flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
-              style={{
-                borderColor: "var(--border)",
-                background: "color-mix(in srgb, var(--bg) 60%, var(--bg-base))",
-              }}
+              className="apple-card group flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-[18px] px-4 py-3.5"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]"
                   style={{
                     background: "var(--accent-light)",
                     color: "var(--accent)",
                   }}
                 >
-                  <item.icon className="h-4 w-4" />
+                  <item.icon className="h-4.5 w-4.5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p
-                    className="truncate text-sm font-semibold transition-colors group-hover:underline"
+                    className="truncate text-sm font-semibold tracking-tight"
                     style={{ color: "var(--text-1)" }}
                   >
                     {item.title}
@@ -136,7 +128,7 @@ export function RelatedTools({
                 </div>
               </div>
               <ArrowRight
-                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                className="h-4 w-4 shrink-0 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:translate-x-1"
                 style={{ color: "var(--text-3)" }}
               />
             </Link>

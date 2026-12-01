@@ -90,11 +90,7 @@ function BlogIndex() {
               key={post.slug}
               to="/blog/$postSlug"
               params={{ postSlug: post.slug }}
-              className="group block rounded-2xl border p-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl"
-              style={{
-                borderColor: 'var(--border)',
-                background: 'color-mix(in srgb, var(--bg) 60%, var(--bg-base))',
-              }}
+              className="apple-card group block rounded-[22px] p-6"
             >
               <div className="flex items-center gap-3 text-xs font-medium" style={{ color: 'var(--text-3)' }}>
                 <span

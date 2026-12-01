@@ -177,9 +177,9 @@ function BlogPostPage() {
             <Link
               to="/pdf/$slug"
               params={{ slug: relatedTool.slug }}
-              className="mt-8 flex items-center justify-between gap-3 rounded-2xl border p-5 transition duration-200 hover:shadow-lg"
+              className="apple-card mt-8 flex items-center justify-between gap-3 rounded-[22px] p-5"
               style={{
-                borderColor: 'color-mix(in srgb, var(--accent) 30%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--accent) 30%, var(--glass-border))',
                 background: 'var(--accent-light)',
               }}
             >

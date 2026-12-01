@@ -65,37 +65,6 @@ const TOOLS: { id: ToolId; label: string; icon: typeof Type }[] = [
 
 const SWATCHES = ["#101828", "#dc2626", "#2563eb", "#16a34a", "#facc15", "#ffffff"];
 
-const STORE_PREFIX = "pdfedit:";
-
-/** Stable id for a document: name + size + SHA-256 of its bytes. */
-async function docKeyFor(buf: ArrayBuffer, name: string) {
-  let hash = "";
-  try {
-    const d = await crypto.subtle.digest("SHA-256", buf.slice(0));
-    hash = Array.from(new Uint8Array(d).slice(0, 12))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  } catch {
-    hash = String(buf.byteLength);
-  }
-  return `${name}:${buf.byteLength}:${hash}`;
-}
-
-function loadSaved(key: string, pageCount: number): DocState | null {
-  try {
-    const raw = localStorage.getItem(STORE_PREFIX + key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as DocState;
-    if (!parsed?.pages?.length || !Array.isArray(parsed.items)) return null;
-    // guard against a stale entry that no longer matches the file
-    if (parsed.pages.some((p) => p.index >= pageCount)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-
 const PDFVERSE_SOURCE_CATEGORY_KEY = "returnCategory";
 
 function getPdfEditorBackHref() {
@@ -140,12 +109,29 @@ function getPdfEditorBackHref() {
 export default function PdfEditor() {
   const toolsBackHref = getPdfEditorBackHref();
   const [fileName, setFileName] = useState("");
-  const [docKey, setDocKey] = useState<string | null>(null);
   const [buffer, setBuffer] = useState<ArrayBuffer | null>(null);
 
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null);
   const [meta, setMeta] = useState<PageMeta[]>([]);
-  const [state, setState] = useState<DocState>({ pages: [], items: [] });
+  const [docHistory, setDocHistory] = useState<{
+    past: DocState[];
+    present: DocState;
+    future: DocState[];
+  }>({
+    past: [],
+    present: { pages: [], items: [] },
+    future: [],
+  });
+  const state = docHistory.present;
+  const canUndo = docHistory.past.length > 0;
+  const canRedo = docHistory.future.length > 0;
+  const preEditSnapshot = useRef<DocState | null>(null);
+  const setState = useCallback((next: DocState | ((p: DocState) => DocState)) => {
+    setDocHistory((h) => ({
+      ...h,
+      present: typeof next === "function" ? next(h.present) : next,
+    }));
+  }, []);
   const [tool, setTool] = useState<ToolId>("edittext");
   const [shapeKind, setShapeKind] = useState<ShapeKind>("rect");
   const [color, setColor] = useState("#101828");
@@ -155,11 +141,8 @@ export default function PdfEditor() {
   const [editingText, setEditingText] = useState<string | null>(null);
   const [signOpen, setSignOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const history = useRef<{ past: DocState[]; future: DocState[] }>({
-    past: [],
-    future: [],
-  });
   const imageInput = useRef<HTMLInputElement | null>(null);
   const pendingImagePage = useRef<number | null>(null);
   const scrollRef = useRef<HTMLElement | null>(null);
@@ -197,31 +180,55 @@ export default function PdfEditor() {
 
 
   const commit = useCallback((next: DocState | ((p: DocState) => DocState)) => {
-    setState((prev) => {
-      history.current.past.push(prev);
-      if (history.current.past.length > 60) history.current.past.shift();
-      history.current.future = [];
-      return typeof next === "function" ? next(prev) : next;
+    const baseOverride = preEditSnapshot.current;
+    preEditSnapshot.current = null;
+    setDocHistory((h) => {
+      const nextPresent = typeof next === "function" ? next(h.present) : next;
+      const base = baseOverride ?? h.present;
+      if (nextPresent === base) return h;
+      const past = [...h.past, base];
+      if (past.length > 60) past.shift();
+      return { past, present: nextPresent, future: [] };
     });
   }, []);
 
-  const undo = () => {
-    const prev = history.current.past.pop();
-    if (!prev) return;
-    setState((cur) => {
-      history.current.future.push(cur);
-      return prev;
+  const undo = useCallback(() => {
+    const baseOverride = preEditSnapshot.current;
+    preEditSnapshot.current = null;
+    setDocHistory((h) => {
+      if (baseOverride) {
+        return {
+          past: h.past,
+          present: baseOverride,
+          future: [h.present, ...h.future],
+        };
+      }
+      if (!h.past.length) return h;
+      const prev = h.past[h.past.length - 1]!;
+      return {
+        past: h.past.slice(0, -1),
+        present: prev,
+        future: [h.present, ...h.future],
+      };
     });
     setSelected(null);
-  };
-  const redo = () => {
-    const next = history.current.future.pop();
-    if (!next) return;
-    setState((cur) => {
-      history.current.past.push(cur);
-      return next;
+    setEditingText(null);
+  }, []);
+
+  const redo = useCallback(() => {
+    preEditSnapshot.current = null;
+    setDocHistory((h) => {
+      if (!h.future.length) return h;
+      const next = h.future[0]!;
+      return {
+        past: [...h.past, h.present],
+        present: next,
+        future: h.future.slice(1),
+      };
     });
-  };
+    setSelected(null);
+    setEditingText(null);
+  }, []);
 
   const loadFile = async (file: File) => {
     setLoading(true);
@@ -235,20 +242,19 @@ export default function PdfEditor() {
         const v = p.getViewport({ scale: 1, rotation: 0 });
         metas.push({ base: { w: v.width, h: v.height }, intrinsic: p.rotate });
       }
-      history.current = { past: [], future: [] };
-      const key = await docKeyFor(buf, file.name);
-      const saved = loadSaved(key, metas.length);
-      setDocKey(key);
+      preEditSnapshot.current = null;
       setFileName(file.name);
       setBuffer(buf);
       setDoc(pdf);
       setMeta(metas);
-      setState(
-        saved ?? {
+      setDocHistory({
+        past: [],
+        present: {
           pages: metas.map((_, i) => ({ index: i, rotation: 0 })),
           items: [],
         },
-      );
+        future: [],
+      });
       setSelected(null);
       setSeedDone([]);
       setTool("edittext");
@@ -264,21 +270,6 @@ export default function PdfEditor() {
     if (handed) void loadFile(handed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-
-
-  // persist edits per document so they survive reopening the same PDF
-  useEffect(() => {
-    if (!docKey || !state.pages.length) return;
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(STORE_PREFIX + docKey, JSON.stringify(state));
-      } catch {
-        /* quota or private mode */
-      }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [docKey, state]);
 
 
   const pageDisplay = useCallback(
@@ -321,15 +312,51 @@ export default function PdfEditor() {
   /** import a page's original text runs (not undoable, it is not a user edit) */
   const seedPage = useCallback((pageIndex: number, imported: Item[]) => {
     setState((p) => {
-      if (
-        p.items.some((i) => i.type === "text" && i.source === "existing" && i.page === pageIndex)
-      )
-        return p;
+      const existingOnPage = p.items.filter(
+        (i) => i.type === "text" && i.source === "existing" && i.page === pageIndex,
+      );
+      if (existingOnPage.length > 0) {
+        // Backfill loadedFontName / fontFamilyHint on existing items
+        const needsBackfill = existingOnPage.some(
+          (i) => i.type === "text" && (!i.loadedFontName || !i.fontFamilyHint),
+        );
+        if (!needsBackfill || !imported.length) return p;
+        return {
+          ...p,
+          items: p.items.map((item) => {
+            if (
+              item.type !== "text" ||
+              item.source !== "existing" ||
+              item.page !== pageIndex ||
+              (item.loadedFontName && item.fontFamilyHint)
+            ) {
+              return item;
+            }
+            const match = imported.find(
+              (imp) =>
+                imp.type === "text" &&
+                ((item.original && imp.original === item.original) ||
+                  (typeof item.ox === "number" &&
+                    typeof imp.ox === "number" &&
+                    Math.abs(item.ox - imp.ox) < 2 &&
+                    Math.abs((item.oy ?? 0) - (imp.oy ?? 0)) < 2)),
+            );
+            if (match && match.type === "text") {
+              return {
+                ...item,
+                loadedFontName: match.loadedFontName,
+                fontFamilyHint: match.fontFamilyHint,
+              };
+            }
+            return item;
+          }),
+        };
+      }
       if (!imported.length) return { ...p, items: [...p.items] };
       return { ...p, items: [...imported, ...p.items] };
     });
     setSeedDone((s) => (s.includes(pageIndex) ? s : [...s, pageIndex]));
-  }, []);
+  }, [setState]);
 
 
   const updateItem = (id: string, patch: Partial<Item>, record = true) => {
@@ -337,11 +364,30 @@ export default function PdfEditor() {
       ...p,
       items: p.items.map((i) => (i.id === id ? ({ ...i, ...patch } as Item) : i)),
     });
-    record ? commit(apply) : setState(apply);
+    if (record) {
+      commit(apply);
+    } else {
+      if (!preEditSnapshot.current) {
+        preEditSnapshot.current = state;
+      }
+      setState(apply);
+    }
   };
   const removeItem = (id: string) => {
     commit((p) => ({ ...p, items: p.items.filter((i) => i.id !== id) }));
     setSelected(null);
+  };
+  const duplicateItem = (id: string) => {
+    const src = state.items.find((i) => i.id === id);
+    if (!src) return;
+    const copy: Item = {
+      ...src,
+      id: uid(),
+      x: src.x + 14,
+      y: src.y + 14,
+      ...(src.type === "text" ? { source: "new" as const, original: undefined } : {}),
+    };
+    addItem(copy);
   };
 
   const selectedItem = state.items.find((i) => i.id === selected) ?? null;
@@ -353,6 +399,14 @@ export default function PdfEditor() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         e.shiftKey ? redo() : undo();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d" && selected) {
+        e.preventDefault();
+        duplicateItem(selected);
       }
       if ((e.key === "Delete" || e.key === "Backspace") && selected) {
         e.preventDefault();
@@ -370,6 +424,7 @@ export default function PdfEditor() {
   const download = async () => {
     if (!buffer) return;
     setBusy(true);
+    setExportError(null);
     try {
       const bytes = await buildPdf(buffer.slice(0), state);
       const blob = new Blob([bytes as unknown as BlobPart], {
@@ -378,6 +433,10 @@ export default function PdfEditor() {
       await downloadBlob(
         blob,
         fileName.replace(/\.pdf$/i, "") + "-edited.pdf",
+      );
+    } catch (err) {
+      setExportError(
+        err instanceof Error ? err.message : "Could not export PDF.",
       );
     } finally {
       setBusy(false);
@@ -448,13 +507,13 @@ export default function PdfEditor() {
   return (
     <div className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#09090b] text-white">
       {/* HEADER */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-[#111113] px-3">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-[#111113]/85 px-3 backdrop-blur-2xl backdrop-saturate-[180%]">
         <div className="flex min-w-0 items-center gap-2">
           <a
             href={toolsBackHref}
             title="Back to tools"
             aria-label="Back to tools"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="apple-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
           </a>
@@ -466,8 +525,7 @@ export default function PdfEditor() {
               className="max-w-[230px] truncate bg-transparent text-sm font-semibold outline-none"
             />
             <div className="text-[10px] text-slate-500">
-              {state.items.length} element{state.items.length === 1 ? "" : "s"} ·
-              autosaved
+              {state.items.length} element{state.items.length === 1 ? "" : "s"}
             </div>
           </div>
         </div>
@@ -476,16 +534,20 @@ export default function PdfEditor() {
           <button
             type="button"
             onClick={undo}
-            className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 sm:flex"
+            disabled={!canUndo}
+            className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
             aria-label="Undo"
+            title="Undo (Ctrl+Z)"
           >
             <Undo2 className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={redo}
-            className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 sm:flex"
+            disabled={!canRedo}
+            className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
             aria-label="Redo"
+            title="Redo (Ctrl+Shift+Z)"
           >
             <Redo2 className="h-4 w-4" />
           </button>
@@ -527,7 +589,8 @@ export default function PdfEditor() {
             onClick={() => {
               if (t.id === "sign") setSignOpen(true);
               if (t.id === "image") {
-                pendingImagePage.current = state.pages[0]?.index ?? 0;
+                pendingImagePage.current =
+                  state.pages[curPage - 1]?.index ?? state.pages[0]?.index ?? 0;
                 imageInput.current?.click();
               }
               if (t.id === "highlight") setColor("#facc15");
@@ -571,6 +634,19 @@ export default function PdfEditor() {
         </button>
       </div>
 
+
+      {exportError && (
+        <div className="flex items-center justify-between border-b border-red-500/30 bg-red-500/15 px-4 py-2 text-xs text-red-200">
+          <span>Export failed: {exportError}</span>
+          <button
+            type="button"
+            onClick={() => setExportError(null)}
+            className="rounded px-2 py-0.5 text-red-200 hover:bg-red-500/20"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* context bar */}
       <div className="z-20 flex min-h-11 shrink-0 items-center gap-2 overflow-x-auto border-b border-white/10 bg-[#111113] px-2 py-1.5 text-xs text-slate-300 sm:px-4 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -735,13 +811,21 @@ export default function PdfEditor() {
 
                         <button
                           type="button"
-                          className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/10"
+                          disabled={state.pages.length <= 1}
+                          className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
                           aria-label="Delete page"
                           onClick={() =>
-                            commit((s) => ({
-                              ...s,
-                              pages: s.pages.filter((_, j) => j !== i),
-                            }))
+                            commit((s) => {
+                              if (s.pages.length <= 1) return s;
+                              const removed = s.pages[i];
+                              return {
+                                ...s,
+                                pages: s.pages.filter((_, j) => j !== i),
+                                items: removed
+                                  ? s.items.filter((it) => it.page !== removed.index)
+                                  : s.items,
+                              };
+                            })
                           }
                         >
                           <Trash2 size={15} />
@@ -771,7 +855,7 @@ export default function PdfEditor() {
                     pages: [
                       ...s.pages,
                       {
-                        index: -1 - s.pages.length,
+                        index: Math.min(0, ...s.pages.map((p) => p.index)) - 1,
                         rotation: 0,
                         blank: { width: 595, height: 842 },
                       },
@@ -832,13 +916,21 @@ export default function PdfEditor() {
                       <RotateCw size={13} />
                     </button>
                     <button
-                      className="rounded p-1 text-slate-300 hover:bg-white/10"
+                      disabled={state.pages.length <= 1}
+                      className="rounded p-1 text-slate-300 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
                       aria-label="Delete page"
                       onClick={() =>
-                        commit((s) => ({
-                          ...s,
-                          pages: s.pages.filter((_, j) => j !== i),
-                        }))
+                        commit((s) => {
+                          if (s.pages.length <= 1) return s;
+                          const removed = s.pages[i];
+                          return {
+                            ...s,
+                            pages: s.pages.filter((_, j) => j !== i),
+                            items: removed
+                              ? s.items.filter((it) => it.page !== removed.index)
+                              : s.items,
+                          };
+                        })
                       }
                     >
                       <Trash2 size={13} />
@@ -856,7 +948,7 @@ export default function PdfEditor() {
                 pages: [
                   ...s.pages,
                   {
-                    index: -1 - s.pages.length,
+                    index: Math.min(0, ...s.pages.map((p) => p.index)) - 1,
                     rotation: 0,
                     blank: { width: 595, height: 842 },
                   },
@@ -962,7 +1054,8 @@ export default function PdfEditor() {
             setTool("select");
           }}
           onDone={(src, ratio) => {
-            const page = state.pages[0]?.index ?? 0;
+            const page =
+              state.pages[curPage - 1]?.index ?? state.pages[0]?.index ?? 0;
             addItem({
               id: uid(),
               type: "image",
@@ -1083,8 +1176,7 @@ function Dropzone({
                   type="button"
                   onClick={() => input.current?.click()}
                   disabled={loading}
-                  className="inline-flex h-14 min-w-[220px] items-center justify-center gap-3 rounded-2xl px-8 text-base font-semibold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
-                  style={{ background: 'var(--accent)', boxShadow: '0 4px 14px 0 var(--accent-glow)' }}
+                  className="apple-btn-primary inline-flex h-14 min-w-[220px] items-center justify-center gap-3 rounded-2xl px-8 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Upload className="h-5 w-5" />
                   {loading ? "Opening PDF..." : "Upload PDF File"}
@@ -1530,9 +1622,22 @@ function PageView(props: PageViewProps) {
     setHoverActive(true);
   }, [tool]);
 
+  const [renderTick, setRenderTick] = useState(0);
+  const needsFontBackfill = useMemo(
+    () =>
+      renderTick > 0 &&
+      items.some(
+        (i) =>
+          i.type === "text" &&
+          i.source === "existing" &&
+          (!i.loadedFontName || !i.fontFamilyHint),
+      ),
+    [items, renderTick],
+  );
+
   // Turn every run of original PDF text on this page into an editable object.
   useEffect(() => {
-    if (blank || hasSeed) return;
+    if (blank || (hasSeed && !needsFontBackfill)) return;
     let cancelled = false;
     extractLines(doc, pageState.index, display.rot)
       .then((l) => {
@@ -1544,7 +1649,7 @@ function PageView(props: PageViewProps) {
     return () => {
       cancelled = true;
     };
-  }, [blank, hasSeed, doc, pageState.index, display.rot, seedPage]);
+  }, [blank, hasSeed, needsFontBackfill, renderTick, doc, pageState.index, display.rot, seedPage]);
 
   /** Eraser: original text is emptied (so export whites it out), extras are removed. */
   const eraseItem = (item: Item) => {
@@ -1597,6 +1702,7 @@ function PageView(props: PageViewProps) {
       task = page.render({ canvasContext: ctx, viewport, canvas } as never);
       try {
         await task.promise;
+        if (!cancelled) setRenderTick((t) => t + 1);
       } catch {
         /* cancelled */
       }
@@ -1957,6 +2063,53 @@ function DraftView({
   );
 }
 
+const GOOGLE_FONT_MAP: Record<string, string> = {
+  inter: "Inter",
+  roboto: "Roboto",
+  "open sans": "Open Sans",
+  opensans: "Open Sans",
+  lato: "Lato",
+  montserrat: "Montserrat",
+  poppins: "Poppins",
+  nunito: "Nunito",
+  raleway: "Raleway",
+  ubuntu: "Ubuntu",
+  merriweather: "Merriweather",
+  "playfair display": "Playfair Display",
+  lora: "Lora",
+  "source sans": "Source Sans 3",
+  "source sans pro": "Source Sans 3",
+  "work sans": "Work Sans",
+  "dm sans": "DM Sans",
+  "plus jakarta sans": "Plus Jakarta Sans",
+  "fira sans": "Fira Sans",
+  "pt sans": "PT Sans",
+  oswald: "Oswald",
+  quicksand: "Quicksand",
+  karla: "Karla",
+  mulish: "Mulish",
+  manrope: "Manrope",
+  rubik: "Rubik",
+  barlow: "Barlow",
+};
+
+const loadedGoogleFonts = new Set<string>();
+
+function ensureGoogleFontLoaded(hint?: string) {
+  if (!hint || typeof document === "undefined") return undefined;
+  const key = hint.toLowerCase().trim();
+  const canonical = GOOGLE_FONT_MAP[key];
+  if (!canonical) return hint;
+  if (!loadedGoogleFonts.has(canonical)) {
+    loadedGoogleFonts.add(canonical);
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(canonical)}:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&display=swap`;
+    document.head.appendChild(link);
+  }
+  return canonical;
+}
+
 function ItemView({
   item,
   scale,
@@ -2020,13 +2173,22 @@ function ItemView({
     ]
       .filter(Boolean)
       .join(" ");
+    const resolvedHint = ensureGoogleFontLoaded(item.fontFamilyHint);
+    const fallbackFamily =
+      item.font === "Times"
+        ? "Times New Roman, Georgia, serif"
+        : item.font === "Courier"
+          ? "Courier New, ui-monospace, monospace"
+          : '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+    const fontFamily = [
+      resolvedHint ? `"${resolvedHint}"` : "",
+      item.loadedFontName ? `"${item.loadedFontName}"` : "",
+      fallbackFamily,
+    ]
+      .filter(Boolean)
+      .join(", ");
     const style: React.CSSProperties = {
-      fontFamily:
-        item.font === "Times"
-          ? "Times New Roman, serif"
-          : item.font === "Courier"
-            ? "Courier New, monospace"
-            : "Helvetica, Arial, sans-serif",
+      fontFamily,
       fontSize: item.size * scale,
       lineHeight: `${item.size * LINE_HEIGHT * scale}px`,
       color: untouched && !editing ? "transparent" : item.color,

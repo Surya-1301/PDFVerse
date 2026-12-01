@@ -25,6 +25,9 @@ const REQUEST_TIMEOUT_MS = 120_000;
 const WAKE_TIMEOUT_MS = 90_000;
 const WAKE_POLL_MS = 3_000;
 
+const isLocalApi =
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(API_BASE);
+
 function isTransportError(error: unknown) {
   return (
     error instanceof TypeError ||
@@ -34,6 +37,19 @@ function isTransportError(error: unknown) {
 }
 
 async function wakeBackend() {
+  if (isLocalApi) {
+    try {
+      const response = await fetch(`${API_BASE}/health`, {
+        method: "GET",
+        cache: "no-store",
+        signal: AbortSignal.timeout(3_000),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
   const deadline = Date.now() + WAKE_TIMEOUT_MS;
 
   while (Date.now() < deadline) {
@@ -55,7 +71,8 @@ async function wakeBackend() {
   return false;
 }
 
-async function fetchWithWake(url: string, init: RequestInit) {
+async function fetchWithWake(path: string, init: RequestInit) {
+  const url = `${API_BASE}${path}`;
   try {
     return await fetch(url, {
       ...init,
@@ -63,6 +80,18 @@ async function fetchWithWake(url: string, init: RequestInit) {
     });
   } catch (error) {
     if (!isTransportError(error)) throw error;
+
+    // On web with local API_BASE down, try same-origin API routes first.
+    if (isLocalApi && !isNative()) {
+      try {
+        return await fetch(path, {
+          ...init,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+      } catch {
+        // Fall through to wake/error.
+      }
+    }
 
     // Retry once, but only after the backend confirms it is actually awake.
     if (!(await wakeBackend())) throw error;
@@ -157,7 +186,7 @@ export function ChatWithPdf() {
       const form = new FormData();
       form.append("file", nextFile);
 
-      const response = await fetchWithWake(`${API_BASE}/api/chat-pdf/upload`, {
+      const response = await fetchWithWake(`/api/chat-pdf/upload`, {
         method: "POST",
         body: form,
       });
@@ -180,7 +209,9 @@ export function ChatWithPdf() {
       const isNetworkError = isTransportError(uploadError);
       setError(
         isNetworkError
-          ? "Unable to connect to the PDF API. If your backend is deployed on Render free tier, please wait 30 seconds for it to wake up and try again."
+          ? isLocalApi
+            ? "Unable to connect to the local PDF backend (http://localhost:4000). Start pdf-backend (`cd pdf-backend && npm start`) and try again."
+            : "Unable to connect to the PDF API. If your backend is deployed on Render free tier, please wait 30 seconds for it to wake up and try again."
           : uploadError instanceof Error
           ? uploadError.message
           : "Could not upload the PDF.",
@@ -208,7 +239,7 @@ export function ChatWithPdf() {
     setMessages((current) => [...current, userMessage]);
 
     try {
-      const response = await fetchWithWake(`${API_BASE}/api/chat-pdf/ask`, {
+      const response = await fetchWithWake(`/api/chat-pdf/ask`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -261,10 +292,10 @@ export function ChatWithPdf() {
     <div className="space-y-5">
       {!file ? (
         <label
-          className={`flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-[2rem] border border-dashed p-6 text-center transition sm:min-h-[360px] sm:p-10 ${
+          className={`apple-glass-elevated apple-press flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-[28px] border border-dashed p-6 text-center transition sm:min-h-[360px] sm:p-10 ${
             dragging
               ? "border-violet-400 bg-violet-500/10"
-              : "border-white/15 bg-white/[0.025] hover:border-violet-500/50 hover:bg-violet-500/[0.04]"
+              : "hover:border-violet-500/50"
           }`}
           onDragOver={(event) => {
             event.preventDefault();
@@ -278,20 +309,20 @@ export function ChatWithPdf() {
             if (dropped) void uploadPdf(dropped);
           }}
         >
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-600/15 text-violet-300" style={{
+          <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-violet-600/15 text-violet-300" style={{
             backgroundColor: 'var(--accent-light)',
             color: 'var(--accent)',
           }}>
             <Upload className="h-7 w-7" />
           </span>
-          <span className="mt-5 text-xl font-semibold text-white">
+          <span className="mt-5 text-xl font-semibold tracking-tight text-white">
             Upload a PDF to start chatting
           </span>
           <span className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
             Ask questions, summarize the document, find dates and amounts, or
             explore specific sections.
           </span>
-          <span className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-primary-foreground" style={{ backgroundColor: 'var(--accent)' }}>
+          <span className="apple-btn-primary mt-6 inline-flex min-h-11 items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-semibold">
             <Upload className="h-4 w-4" />
             Choose PDF
           </span>
@@ -315,7 +346,7 @@ export function ChatWithPdf() {
           />
         </label>
       ) : (
-        <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-2xl shadow-violet-950/10">
+        <div className="apple-glass-elevated overflow-hidden rounded-[28px]">
           <div className="flex flex-col gap-4 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-300">
@@ -471,34 +502,31 @@ export function ChatWithPdf() {
             ) : null}
           </div>
 
-          <div className="border-t border-white/10 bg-black/10 p-4 sm:p-5">
+          <div className="border-t border-white/10 bg-black/10 p-3 sm:p-4">
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 void askPdf();
               }}
-              className="flex flex-col gap-3 sm:flex-row"
+              className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
             >
               <div className="relative flex-1">
-                <MessageCircle className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
-                <textarea
+                <MessageCircle className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="text"
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
                   disabled={!fileId || uploading || asking}
-                  rows={2}
                   maxLength={4000}
                   placeholder="Ask anything about this document…"
-                  className="min-h-[58px] w-full resize-none rounded-2xl border border-white/10 bg-slate-950 py-4 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="block h-11 w-full rounded-xl border border-[var(--glass-border)] bg-slate-950 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={!fileId || !question.trim() || uploading || asking}
-                className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-violet-950/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:text-slate-400"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                }}
+                className="apple-btn-primary inline-flex h-11 min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
               >
                 <Send className="h-4 w-4" />
                 Ask

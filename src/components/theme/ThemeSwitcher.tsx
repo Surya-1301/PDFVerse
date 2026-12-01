@@ -55,9 +55,9 @@ export default function ThemeSwitcher() {
         aria-label="Customize theme"
         aria-expanded={open}
         aria-haspopup="true"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+        className="apple-press apple-glass-subtle inline-flex h-9 w-9 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
         style={{
-          borderColor: "var(--border)",
+          borderColor: "var(--glass-border)",
           background: "var(--accent-light)",
           color: "var(--accent)",
         }}
@@ -70,22 +70,16 @@ export default function ThemeSwitcher() {
         <div
           role="menu"
           aria-label="Theme options"
-          className="absolute right-0 top-full z-50 mt-2 w-52 origin-top-right rounded-2xl border p-3 shadow-xl"
-          style={{
-            borderColor: "var(--border)",
-            background: "color-mix(in srgb, var(--surface) 95%, transparent)",
-            boxShadow:
-              "0 18px 50px -12px color-mix(in srgb, var(--accent) 15%, transparent)",
-          }}
+          className="apple-glass-elevated apple-pop-in absolute right-0 top-full z-50 mt-2.5 w-56 origin-top-right rounded-[20px] p-3.5"
         >
           {/* Accent colors */}
           <p
-            className="px-1 pb-2 text-[10px] font-bold uppercase tracking-[0.12em]"
+            className="px-1 pb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em]"
             style={{ color: "var(--text-3)" }}
           >
-            Theme
+            Accent Color
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 px-1">
             {ACCENTS.map((a) => (
               <button
                 key={a.name}
@@ -93,24 +87,22 @@ export default function ThemeSwitcher() {
                 onClick={() => setAccent(a.name)}
                 aria-label={`${a.label} theme`}
                 aria-pressed={accent === a.name}
-                className={`relative h-7 w-7 rounded-full transition-all duration-200 ${
+                className={`apple-press relative h-7 w-7 rounded-full ${
                   accent === a.name
-                    ? "scale-110 ring-2 ring-offset-2 ring-offset-slate-950"
+                    ? "scale-110"
                     : "hover:scale-105"
                 }`}
                 style={{
                   background: a.color,
-                  ...(accent === a.name
-                    ? {
-                        ringColor: a.color,
-                        boxShadow: `0 0 0 2px var(--tw-ring-offset-color), 0 0 0 4px ${a.color}`,
-                      }
-                    : {}),
+                  boxShadow:
+                    accent === a.name
+                      ? `0 0 0 2px var(--surface), 0 0 0 4px ${a.color}`
+                      : "inset 0 1px 1px rgba(255,255,255,0.3)",
                 }}
               >
                 {accent === a.name && (
                   <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="h-2 w-2 rounded-full bg-white" />
+                    <span className="h-2 w-2 rounded-full bg-white shadow-sm" />
                   </span>
                 )}
               </button>
@@ -119,13 +111,13 @@ export default function ThemeSwitcher() {
 
           {/* Divider */}
           <div
-            className="my-3 h-px w-full"
-            style={{ background: "var(--border)" }}
+            className="my-3.5 h-px w-full"
+            style={{ background: "var(--glass-border)" }}
           />
 
           {/* Appearance */}
           <p
-            className="px-1 pb-2 text-[10px] font-bold uppercase tracking-[0.12em]"
+            className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.1em]"
             style={{ color: "var(--text-3)" }}
           >
             Appearance
@@ -133,18 +125,14 @@ export default function ThemeSwitcher() {
           <button
             type="button"
             onClick={toggleMode}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
-            style={{
-              borderColor: "var(--border)",
-              color: "var(--text-1)",
-            }}
+            className="apple-press apple-btn-secondary flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
           >
             {mode === "dark" ? (
               <Sun className="h-4 w-4" />
             ) : (
               <Moon className="h-4 w-4" />
             )}
-            {mode === "dark" ? "Light mode" : "Dark mode"}
+            {mode === "dark" ? "Light Mode" : "Dark Mode"}
           </button>
         </div>
       )}
