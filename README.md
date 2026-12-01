@@ -55,18 +55,22 @@ Every tool has its own dedicated page with step-by-step instructions, FAQs, and 
 
 ### Organize PDF
 
+<div align="center">
+
 | Tool | What it does |
 |---|---|
-| Merge PDF | Combine multiple PDFs into one file |
-| Split PDF | Split by page ranges or every N pages |
-| Remove pages | Delete selected pages |
-| Extract pages | Pull selected pages into a new PDF |
-| Organize PDF | Reorder pages via drag & drop |
-| Add Pages to PDF | Insert pages from another PDF at any position |
-| Compare PDF | Page-by-page text & visual diff with report download |
-| OCR PDF | Turn scans into searchable PDFs (on-device OCR) |
-| Rotate PDF | Rotate all or selected pages |
-| Add page numbers | Stamp page numbers with custom position & start |
+| Merge PDF | Combine multiple PDF documents into a single unified file in your chosen order |
+| Split PDF | Split a PDF by custom page ranges, individual pages, or every N pages |
+| Remove pages | Delete unwanted or blank pages from any PDF document |
+| Extract pages | Pull selected pages out into a brand-new standalone PDF file |
+| Organize PDF | Reorder, rearrange, and preview PDF pages via drag & drop |
+| Add Pages to PDF | Insert pages from another PDF into an existing document at any position |
+| Compare PDF | Page-by-page text & visual diff with downloadable comparison report |
+| OCR PDF | Turn scanned PDFs into searchable documents with on-device OCR |
+| Rotate PDF | Rotate all or selected pages by 90°, 180°, or 270° |
+| Add page numbers | Stamp customizable page numbers with position, format, and start number |
+
+</div>
 
 ### Edit PDF
 
@@ -107,7 +111,9 @@ Every tool has its own dedicated page with step-by-step instructions, FAQs, and 
 
 ### Tool page
 
-![Merge PDF tool page](docs/screenshots/tool-page.png)
+![ PDF tool page](docs/screenshots/tool-page.png)
+---
+![ PDF tool page](docs/screenshots/tool--page.png)
 
 ### PDF Editor
 
