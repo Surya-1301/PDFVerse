@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   Download,
@@ -31,11 +32,14 @@ function defaultValues(fields: Field[]): ToolValues {
 const inputClass =
   "w-full rounded-xl border border-[var(--glass-border)] bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20";
 
+const ENV_PDF_API_BASE = import.meta.env.VITE_PDF_API_BASE_URL?.trim();
 const PDF_API_BASE_URL =
-  import.meta.env.VITE_PDF_API_BASE_URL ||
-  (isNative()
+  isNative() && (!ENV_PDF_API_BASE || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(ENV_PDF_API_BASE))
     ? "https://pdf-verse-api-uu40.onrender.com"
-    : "http://localhost:4000");
+    : ENV_PDF_API_BASE ||
+      (isNative()
+        ? "https://pdf-verse-api-uu40.onrender.com"
+        : "http://localhost:4000");
 
 type PreviewDescriptor = {
   url: string;
@@ -1866,13 +1870,14 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
         </div>
       </div>
 
-      {mobilePreview ? (
-        <div
-          className="fixed inset-0 z-[100] h-[100dvh] p-0 md:p-6 md:pt-16"
-          style={{
-            backgroundColor: 'var(--bg)',
-          }}
-        >
+      {mobilePreview && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[9999] h-[100dvh] p-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] md:p-6 md:pt-16"
+              style={{
+                backgroundColor: "var(--bg)",
+              }}
+            >
           <div
             className="flex h-full flex-col md:mx-auto md:h-[calc(100dvh-5rem)] md:w-full md:max-w-5xl overflow-hidden rounded-none md:rounded-2xl md:shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
             style={{
@@ -1934,8 +1939,10 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
               />
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

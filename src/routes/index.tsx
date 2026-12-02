@@ -153,7 +153,7 @@ function Home() {
         aria-hidden="true"
       />
 
-      <Container className="relative py-12 sm:py-16">
+      <Container className="relative py-6 sm:py-16">
         {/* =====================================================
             MAIN PAGE HEADER
             ===================================================== */}

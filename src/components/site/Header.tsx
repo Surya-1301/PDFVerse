@@ -3,10 +3,15 @@ import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import ThemeSwitcher from "@/components/theme/ThemeSwitcher";
 import ToolSearchModal from "@/components/site/ToolSearchModal";
-import { openExternal } from "@/lib/native";
+import { isNative, openExternal } from "@/lib/native";
 
 export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [nativeApp, setNativeApp] = useState(false);
+
+  useEffect(() => {
+    setNativeApp(isNative());
+  }, []);
 
   // Cmd+K / Ctrl+K Spotlight shortcut
   useEffect(() => {
@@ -30,7 +35,11 @@ export default function Header() {
           borderColor: "color-mix(in srgb, var(--accent) 10%, var(--glass-border))",
         }}
       >
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div
+          className={`mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 ${
+            nativeApp ? "h-12" : "h-16"
+          }`}
+        >
           <Link
             to="/"
             className="apple-press group inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
@@ -39,12 +48,16 @@ export default function Header() {
             <img
               src="/logo.png"
               alt="PDFVerse"
-              className="h-20 w-20 rounded-xl object-contain logo-dark"
+              className={`rounded-xl object-contain logo-dark ${
+                nativeApp ? "h-11 w-11" : "h-20 w-20"
+              }`}
             />
             <img
               src="/logo-light.png"
               alt="PDFVerse"
-              className="h-20 w-20 rounded-xl object-contain logo-light"
+              className={`rounded-xl object-contain logo-light ${
+                nativeApp ? "h-11 w-11" : "h-20 w-20"
+              }`}
             />
           </Link>
 

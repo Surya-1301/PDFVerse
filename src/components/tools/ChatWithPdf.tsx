@@ -14,11 +14,14 @@ import {
 import { isNative } from "@/lib/native";
 import { safelyReadFile } from "@/lib/pdf/toolkit";
 
+const ENV_API_BASE = import.meta.env.VITE_PDF_API_BASE_URL?.trim();
 const API_BASE =
-  import.meta.env.VITE_PDF_API_BASE_URL ||
-  (isNative()
+  isNative() && (!ENV_API_BASE || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(ENV_API_BASE))
     ? "https://pdf-verse-api-uu40.onrender.com"
-    : "http://localhost:4000");
+    : ENV_API_BASE ||
+      (isNative()
+        ? "https://pdf-verse-api-uu40.onrender.com"
+        : "http://localhost:4000");
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 120_000;
