@@ -25,7 +25,7 @@ const API_BASE =
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 120_000;
-const WAKE_TIMEOUT_MS = 90_000;
+const WAKE_TIMEOUT_MS = 120_000;
 const WAKE_POLL_MS = 3_000;
 
 const isLocalApi =
@@ -60,7 +60,7 @@ async function wakeBackend() {
       const response = await fetch(`${API_BASE}/health`, {
         method: "GET",
         cache: "no-store",
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(35_000),
       });
 
       if (response.ok) return true;
@@ -139,6 +139,12 @@ export function ChatWithPdf() {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
+
+  // Pre-warm remote Render backend when the user opens Chat with PDF
+  useEffect(() => {
+    if (isLocalApi) return;
+    fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     messagesRef.current?.scrollTo({
