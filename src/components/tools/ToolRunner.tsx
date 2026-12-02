@@ -35,11 +35,8 @@ const inputClass =
 const ENV_PDF_API_BASE = import.meta.env.VITE_PDF_API_BASE_URL?.trim();
 const PDF_API_BASE_URL =
   isNative() && (!ENV_PDF_API_BASE || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(ENV_PDF_API_BASE))
-    ? "https://pdf-verse-api-uu40.onrender.com"
-    : ENV_PDF_API_BASE ||
-      (isNative()
-        ? "https://pdf-verse-api-uu40.onrender.com"
-        : "http://localhost:4000");
+    ? "https://129-80-30-237.sslip.io"
+    : ENV_PDF_API_BASE || "https://129-80-30-237.sslip.io";
 
 type PreviewDescriptor = {
   url: string;

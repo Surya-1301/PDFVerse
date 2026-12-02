@@ -37,7 +37,7 @@ export default function Header() {
       >
         <div
           className={`mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 ${
-            nativeApp ? "h-12" : "h-16"
+            nativeApp ? "h-14" : "h-16"
           }`}
         >
           <Link
@@ -45,20 +45,34 @@ export default function Header() {
             className="apple-press group inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
             aria-label="PDFVerse Home"
           >
-            <img
-              src="/logo.png"
-              alt="PDFVerse"
-              className={`rounded-xl object-contain logo-dark ${
-                nativeApp ? "h-11 w-11" : "h-20 w-20"
-              }`}
-            />
-            <img
-              src="/logo-light.png"
-              alt="PDFVerse"
-              className={`rounded-xl object-contain logo-light ${
-                nativeApp ? "h-11 w-11" : "h-20 w-20"
-              }`}
-            />
+            {nativeApp ? (
+              <>
+                <img
+                  src="/resources/icon.png"
+                  alt="PDFVerse"
+                  className="h-9 w-9 rounded-xl object-cover shadow-sm"
+                />
+                <span
+                  className="text-base font-bold tracking-tight"
+                  style={{ color: "var(--text-1)" }}
+                >
+                  PDFVerse
+                </span>
+              </>
+            ) : (
+              <>
+                <img
+                  src="/logo.png"
+                  alt="PDFVerse"
+                  className="h-20 w-20 rounded-xl object-contain logo-dark"
+                />
+                <img
+                  src="/logo-light.png"
+                  alt="PDFVerse"
+                  className="h-20 w-20 rounded-xl object-contain logo-light"
+                />
+              </>
+            )}
           </Link>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-2.5">

@@ -62,9 +62,9 @@ export default function Footer() {
             {visibleLinks.map((item) => {
               const Icon = item.icon;
               const className = nativeApp
-                ? "apple-press group inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1 text-[11px] font-medium transition-colors hover:bg-white/[0.06] sm:gap-2 sm:px-2.5 sm:text-sm"
+                ? "apple-press group inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1 py-1 text-[11px] font-bold transition-colors hover:bg-white/[0.06] sm:gap-2 sm:px-2.5 sm:text-sm"
                 : "apple-press group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-1 text-xs font-medium transition-colors hover:bg-white/[0.06] sm:gap-2 sm:px-2.5 sm:text-sm";
-              const style = { color: "var(--text-2)" };
+              const style = { color: nativeApp ? "var(--text-1)" : "var(--text-2)" };
               const content = (
                 <>
                   <Icon

@@ -76,11 +76,11 @@ const first = (ctx: ToolContext) => {
 const PDF = "application/pdf";
 const IMAGES = "image/png,image/jpeg,image/webp";
 
+const ENV_PDF_API_BASE = import.meta.env.VITE_PDF_API_BASE_URL?.trim();
 const PDF_API_BASE_URL =
-  import.meta.env.VITE_PDF_API_BASE_URL ||
-  (isNative()
-    ? "https://pdf-verse-api-uu40.onrender.com"
-    : "http://localhost:4000");
+  isNative() && (!ENV_PDF_API_BASE || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(ENV_PDF_API_BASE))
+    ? "https://129-80-30-237.sslip.io"
+    : ENV_PDF_API_BASE || "https://129-80-30-237.sslip.io";
 
 async function runBackendConversion(
   endpoint: string,
