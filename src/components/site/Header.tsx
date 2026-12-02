@@ -78,34 +78,24 @@ export default function Header() {
           <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
             <button
               onClick={() => setSearchOpen(true)}
-              className="apple-press apple-glass-subtle search-trigger group flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+              className="apple-press apple-glass-subtle search-trigger group flex h-9 items-center gap-2 rounded-full px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:px-3.5 sm:text-sm"
               style={{ color: "var(--text-1)" }}
               aria-label="Search tools"
             >
-              <Search size={15} style={{ color: "var(--accent)" }} />
-              <span className="hidden sm:inline" style={{ color: "var(--text-2)" }}>
+              <Search size={15} className="shrink-0" style={{ color: "var(--accent)" }} />
+              <span className="whitespace-nowrap" style={{ color: "var(--text-2)" }}>
                 Search tools…
               </span>
-              <kbd
-                className="hidden rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide sm:inline-block"
-                style={{
-                  borderColor: "var(--glass-border)",
-                  color: "var(--text-3)",
-                  background: "color-mix(in srgb, var(--text-1) 4%, transparent)",
-                }}
-              >
-                ⌘K
-              </kbd>
             </button>
             <ThemeSwitcher />
             <a
-              href="https://toolversee.pages.dev/"
+              href="https://toolversee.site/"
               onClick={(event) => {
                 event.preventDefault();
-                void openExternal("https://toolversee.pages.dev/");
+                void openExternal("https://toolversee.site/");
               }}
               rel="noopener noreferrer"
-              className="apple-press apple-glass-subtle shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+              className="apple-press apple-glass-subtle hidden shrink-0 items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:inline-flex"
               style={{ color: "var(--header-accent-link)" }}
             >
               Try Toolverse

@@ -7,8 +7,12 @@ const EMBEDDING_BATCH_SIZE = 64;
 const EMBEDDING_MODEL =
   process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001";
 
-const RAG_MODEL =
-  process.env.GEMINI_RAG_MODEL || "gemini-3.7-flash";
+const RAG_MODEL = "gemini-2.5-flash";
+
+const RAG_FALLBACK_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+];
 
 const EMBEDDING_TIMEOUT_MS = 45000;
 const GENERATION_TIMEOUT_MS = 60000;
@@ -519,38 +523,54 @@ async function generateAnswer({
     "[RAG] Sending answer request to Gemini...",
   );
 
-  const payload =
-    await geminiRequest(
-      `models/${RAG_MODEL}:generateContent`,
-      {
-        contents: [
-          {
-            role: "user",
+  let payload;
+  let lastError;
 
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
+  for (let i = 0; i < RAG_FALLBACK_MODELS.length; i++) {
+    const model = RAG_FALLBACK_MODELS[i];
+    try {
+      payload = await geminiRequest(
+        `models/${model}:generateContent`,
+        {
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: prompt }],
+            },
+          ],
+          generationConfig: {
+            maxOutputTokens: 800,
           },
-        ],
-
-        generationConfig: {
-          maxOutputTokens: 800,
-
-          ...(RAG_MODEL ===
-            "gemini-3.7-flash"
-            ? {
-                thinkingConfig: {
-                  thinkingLevel:
-                    "low",
-                },
-              }
-            : {}),
         },
-      },
-      30000,
-    );
+        30000,
+      );
+      lastError = null;
+      break;
+    } catch (err) {
+      lastError = err;
+      const status = Number(err?.status || 0);
+      const msg = String(err?.message || "").toLowerCase();
+      const retryable =
+        status === 503 ||
+        status === 429 ||
+        status === 404 ||
+        msg.includes("high demand") ||
+        msg.includes("unavailable") ||
+        msg.includes("overloaded");
+
+      if (!retryable || i === RAG_FALLBACK_MODELS.length - 1) {
+        throw err;
+      }
+
+      console.warn(
+        `[RAG] Model ${model} failed (${status || msg}); falling back to ${RAG_FALLBACK_MODELS[i + 1]}`,
+      );
+    }
+  }
+
+  if (lastError) {
+    throw lastError;
+  }
 
   console.log(
     "[RAG] Gemini generation response received.",

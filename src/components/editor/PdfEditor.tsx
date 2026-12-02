@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import * as pdfjs from "pdfjs-dist";
 import {
   ArrowLeft,
@@ -107,6 +108,7 @@ function getPdfEditorBackHref() {
 }
 
 export default function PdfEditor() {
+  const navigate = useNavigate();
   const toolsBackHref = getPdfEditorBackHref();
   const [fileName, setFileName] = useState("");
   const [buffer, setBuffer] = useState<ArrayBuffer | null>(null);
@@ -142,6 +144,7 @@ export default function PdfEditor() {
   const [signOpen, setSignOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const imageInput = useRef<HTMLInputElement | null>(null);
   const pendingImagePage = useRef<number | null>(null);
@@ -232,6 +235,7 @@ export default function PdfEditor() {
 
   const loadFile = async (file: File) => {
     setLoading(true);
+    setLoadError(null);
     try {
       const buf = await file.arrayBuffer();
       const task = pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) });
@@ -247,6 +251,13 @@ export default function PdfEditor() {
       setBuffer(buf);
       setDoc(pdf);
       setMeta(metas);
+      if (typeof window !== "undefined" && window.innerWidth < 768 && metas[0]) {
+        const fit = Math.max(
+          0.4,
+          Math.min(1.2, +((window.innerWidth - 32) / metas[0].base.w).toFixed(2)),
+        );
+        setScale(fit);
+      }
       setDocHistory({
         past: [],
         present: {
@@ -258,7 +269,10 @@ export default function PdfEditor() {
       setSelected(null);
       setSeedDone([]);
       setTool("edittext");
-
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Could not open this PDF file.",
+      );
     } finally {
       setLoading(false);
     }
@@ -494,7 +508,8 @@ export default function PdfEditor() {
     return (
       <Dropzone
         loading={loading}
-        toolsBackHref={toolsBackHref}
+        error={loadError}
+        onBack={() => navigate({ href: toolsBackHref })}
         onFile={loadFile}
         onBlank={async () => {
           const { createBlankPdfFile } = await import("@/lib/pdfEditorLaunch");
@@ -509,20 +524,21 @@ export default function PdfEditor() {
       {/* HEADER */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-[#111113]/85 px-3 backdrop-blur-2xl backdrop-saturate-[180%]">
         <div className="flex min-w-0 items-center gap-2">
-          <a
-            href={toolsBackHref}
+          <button
+            type="button"
+            onClick={() => navigate({ href: toolsBackHref })}
             title="Back to tools"
             aria-label="Back to tools"
             className="apple-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-          </a>
+          </button>
           <div className="h-7 w-px bg-white/10" />
           <div className="min-w-0">
             <input
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
-              className="max-w-[230px] truncate bg-transparent text-sm font-semibold outline-none"
+              className="max-w-[130px] truncate bg-transparent text-sm font-semibold outline-none sm:max-w-[230px]"
             />
             <div className="text-[10px] text-slate-500">
               {state.items.length} element{state.items.length === 1 ? "" : "s"}
@@ -535,7 +551,7 @@ export default function PdfEditor() {
             type="button"
             onClick={undo}
             disabled={!canUndo}
-            className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
             aria-label="Undo"
             title="Undo (Ctrl+Z)"
           >
@@ -545,7 +561,7 @@ export default function PdfEditor() {
             type="button"
             onClick={redo}
             disabled={!canRedo}
-            className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
             aria-label="Redo"
             title="Redo (Ctrl+Shift+Z)"
           >
@@ -1082,12 +1098,14 @@ function Dropzone({
   onFile,
   onBlank,
   loading,
-  toolsBackHref,
+  error,
+  onBack,
 }: {
   onFile: (f: File) => void;
   onBlank: () => void;
   loading: boolean;
-  toolsBackHref: string;
+  error: string | null;
+  onBack: () => void;
 }) {
   const input = useRef<HTMLInputElement | null>(null);
   const [over, setOver] = useState(false);
@@ -1097,13 +1115,14 @@ function Dropzone({
       <div className="pointer-events-none absolute left-1/2 top-0 -z-0 h-80 w-80 -translate-x-1/2 rounded-full blur-3xl" style={{ background: 'var(--accent-glow)' }} />
 
       <div className="relative z-10 mx-auto w-full max-w-[1400px]">
-        <a
-          href={toolsBackHref}
+        <button
+          type="button"
+          onClick={onBack}
           className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.025] px-4 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.07] hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to tools
-        </a>
+        </button>
         <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.035] shadow-2xl shadow-violet-950/20">
 
           {/* Editor header */}
@@ -1196,6 +1215,11 @@ function Dropzone({
                 <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-violet-400" />
                   Opening PDF...
+                </div>
+              )}
+              {error && (
+                <div className="mx-auto mt-5 max-w-md rounded-xl border border-red-500/30 bg-red-500/15 px-4 py-3 text-xs text-red-200">
+                  {error}
                 </div>
               )}
             </div>
@@ -1791,6 +1815,10 @@ function PageView(props: PageViewProps) {
     const up = () => {
       overlay.removeEventListener("pointermove", move);
       overlay.removeEventListener("pointerup", up);
+      overlay.removeEventListener("pointercancel", up);
+      if (overlay.hasPointerCapture(e.pointerId)) {
+        overlay.releasePointerCapture(e.pointerId);
+      }
       const d = draftRef.current;
       setDraftBoth(null);
       if (!d) return;
@@ -1866,6 +1894,7 @@ function PageView(props: PageViewProps) {
     };
     overlay.addEventListener("pointermove", move);
     overlay.addEventListener("pointerup", up);
+    overlay.addEventListener("pointercancel", up);
   };
 
   const startDrag = (e: React.PointerEvent, item: Item, mode: "move" | "resize") => {
@@ -1893,10 +1922,16 @@ function PageView(props: PageViewProps) {
     const up = () => {
       overlay.removeEventListener("pointermove", move);
       overlay.removeEventListener("pointerup", up);
+      overlay.removeEventListener("pointercancel", up);
+      if (overlay.hasPointerCapture(e.pointerId)) {
+        overlay.releasePointerCapture(e.pointerId);
+      }
       if (last) updateItem(item.id, last);
     };
     overlay.addEventListener("pointermove", move);
     overlay.addEventListener("pointerup", up);
+    overlay.addEventListener("pointercancel", up);
+    overlay.addEventListener("pointercancel", up);
   };
 
   const cursor =
@@ -1933,7 +1968,11 @@ function PageView(props: PageViewProps) {
         )}
         <div
           ref={overlayRef}
-          className="absolute inset-0 touch-none"
+          className={`absolute inset-0 ${
+            tool === "select" || tool === "edittext"
+              ? "touch-pan-x touch-pan-y"
+              : "touch-none"
+          }`}
           style={{ cursor }}
           onPointerDown={startCreate}
           onPointerMove={(e) => {
@@ -2293,7 +2332,7 @@ function ItemView({
       data-pdf-text-item={item.type === "text" ? item.id : undefined}
       style={box}
       className={[
-        selected ? "outline outline-2 outline-ring" : "",
+        selected ? "touch-none outline outline-2 outline-ring" : "",
         eraseMode ? "cursor-pointer hover:outline hover:outline-2 hover:outline-red-500" : "",
         !eraseMode && textQuick && !editing
           ? "cursor-text rounded-[2px]"
@@ -2334,7 +2373,7 @@ function ItemView({
         <span
           data-item="1"
           onPointerDown={(e) => onDragStart(e, item, "resize")}
-          className="absolute -bottom-1.5 -right-1.5 h-3 w-3 cursor-nwse-resize rounded-sm border border-background bg-primary"
+          className="absolute -bottom-2.5 -right-2.5 h-5 w-5 touch-none cursor-nwse-resize rounded-sm border border-background bg-primary sm:-bottom-1.5 sm:-right-1.5 sm:h-3 sm:w-3"
         />
       )}
     </div>

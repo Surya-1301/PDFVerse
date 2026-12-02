@@ -300,21 +300,31 @@ function Home() {
           {/* ===================================================
               APPLE SEGMENTED CATEGORY FILTER BAR
               =================================================== */}
-          <div className="flex justify-start overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:justify-center">
+          <div className="flex justify-center pb-2 sm:justify-start sm:overflow-x-auto sm:[-ms-overflow-style:none] sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden xl:justify-center">
             <div
-              className="apple-glass-subtle inline-flex w-max shrink-0 flex-nowrap items-center gap-1.5 rounded-full p-1.5"
+              className="apple-glass-subtle grid w-full grid-cols-3 items-center gap-1.5 rounded-2xl p-1.5 sm:inline-flex sm:w-max sm:shrink-0 sm:flex-nowrap sm:rounded-full"
               role="group"
               aria-label="Filter PDF tools by category"
             >
               {categoryTabs.map((tab) => {
                 const isActive = activeCategory === tab.id;
+                const mobileLabel =
+                  tab.id === "organize"
+                    ? "ORGANIZE"
+                    : tab.id === "convertToPdf"
+                      ? "TO PDF"
+                      : tab.id === "convertFromPdf"
+                        ? "FROM PDF"
+                        : tab.id === "security"
+                          ? "SECURITY"
+                          : tab.label;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveCategory(tab.id)}
                     aria-pressed={isActive}
-                    className={`apple-press shrink-0 rounded-full px-4 py-2 text-xs font-semibold tracking-[0.06em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:px-5 sm:py-2.5 sm:text-sm ${
+                    className={`apple-press flex min-w-0 items-center justify-center whitespace-nowrap rounded-xl px-2 py-2 text-center text-[11px] font-semibold tracking-[0.04em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:shrink-0 sm:rounded-full sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.06em] ${
                       isActive ? "apple-btn-primary" : "hover:bg-white/[0.06]"
                     }`}
                     style={
@@ -323,7 +333,8 @@ function Home() {
                         : { color: "var(--text-2)" }
                     }
                   >
-                    {tab.label}
+                    <span className="sm:hidden">{mobileLabel}</span>
+                    <span className="hidden sm:inline">{tab.label}</span>
                   </button>
                 );
               })}
