@@ -28,8 +28,10 @@ function isAllowedOrigin(origin) {
     return true;
   }
 
-  // Cloudflare Pages production and all branch/preview deployments
+  // Custom domain + Cloudflare Pages production and all branch/preview deployments
   if (
+    origin === "https://pdfverse.site" ||
+    origin === "https://www.pdfverse.site" ||
     origin === "https://pdfverse.pages.dev" ||
     /^https:\/\/[a-zA-Z0-9_-]+\.pdfverse\.pages\.dev$/.test(origin) ||
     /^https:\/\/[a-zA-Z0-9_-]+\.pages\.dev$/.test(origin)
