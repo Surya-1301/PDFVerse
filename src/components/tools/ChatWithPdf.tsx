@@ -140,7 +140,7 @@ export function ChatWithPdf() {
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
 
-  // Pre-warm remote Render backend when the user opens Chat with PDF
+  // Pre-warm remote PDF backend when the user opens Chat with PDF
   useEffect(() => {
     if (isLocalApi) return;
     fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" }).catch(() => {});
@@ -220,7 +220,7 @@ export function ChatWithPdf() {
         isNetworkError
           ? isLocalApi
             ? "Unable to connect to the local PDF backend (http://localhost:4000). Start pdf-backend (`cd pdf-backend && npm start`) and try again."
-            : "Unable to connect to the PDF API. If your backend is deployed on Render free tier, please wait 30 seconds for it to wake up and try again."
+            : "Unable to connect to the PDF API. Please check your connection and try again."
           : uploadError instanceof Error
           ? uploadError.message
           : "Could not upload the PDF.",

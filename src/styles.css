@@ -340,8 +340,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  /* Capacitor fullscreen APK: keep content clear of notch / gesture bar. */
-  padding-top: env(safe-area-inset-top, 0px);
+  /* Capacitor fullscreen APK: keep content clear of bottom gesture bar. */
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--bg);
   color: var(--text-1);
