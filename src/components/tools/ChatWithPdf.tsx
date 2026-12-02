@@ -335,8 +335,8 @@ export function ChatWithPdf() {
             <Upload className="h-4 w-4" />
             Choose PDF
           </span>
-          <span className="mt-4 text-xs text-slate-600">
-            PDF only • Maximum 100 MB
+          <span className="mt-4 text-xs text-slate-500">
+            PDF only • Maximum 100 MB • Processed via Google Gemini API (auto-expires in 1 hour)
           </span>
           <input
             ref={inputRef}

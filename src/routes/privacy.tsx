@@ -426,6 +426,15 @@ function PrivacyPage() {
               </p>
 
               <p className="mt-4 text-left text-sm leading-7 text-slate-300">
+                Specifically, when you choose to use the{" "}
+                <strong className="font-semibold text-white">Chat with PDF</strong>{" "}
+                feature, extracted document text and your questions are transmitted
+                to the Google Gemini API solely to generate embeddings and answers
+                for your active session. Session embeddings are held only in
+                server memory and expire automatically after 1 hour.
+              </p>
+
+              <p className="mt-4 text-left text-sm leading-7 text-slate-300">
                 Where a provider processes personal data on our behalf, we
                 seek to use appropriate contractual, technical, and
                 organizational safeguards consistent with applicable law.
@@ -462,8 +471,17 @@ function PrivacyPage() {
 
               <p className="mt-5 text-left text-sm leading-7 text-slate-300">
                 If you believe your personal data has been processed in a way
-                that violates applicable law or this Policy, you may contact
-                PDFVerse through our{" "}
+                that violates applicable law or this Policy, or if you wish to
+                exercise your rights under the DPDP Act (access, correction,
+                erasure, consent withdrawal, or grievance redressal), you may
+                contact our designated Grievance &amp; Data Protection Contact at{" "}
+                <a
+                  href="mailto:contact.pdfverse@gmail.com"
+                  className="font-semibold text-red-400 transition hover:text-red-300"
+                >
+                  contact.pdfverse@gmail.com
+                </a>{" "}
+                or through our{" "}
                 <Link
                   to="/contact"
                   className="font-semibold text-red-400 transition hover:text-red-300"
@@ -471,6 +489,12 @@ function PrivacyPage() {
                   Contact page
                 </Link>
                 .
+              </p>
+
+              <p className="mt-4 text-left text-sm leading-7 text-slate-300">
+                PDFVerse is not intended for children under 18 years of age
+                without verifiable parental or legal guardian consent where
+                required under Section 9 of the DPDP Act.
               </p>
 
               <p className="mt-4 text-left text-sm leading-7 text-slate-300">
