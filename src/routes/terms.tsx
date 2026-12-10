@@ -769,6 +769,7 @@ export const Route = createFileRoute("/terms")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://pdfverse.site/terms" }],
   }),
   component: TermsPage,
 });

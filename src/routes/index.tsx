@@ -38,6 +38,7 @@ export const Route = createFileRoute("/")({
         content: "summary_large_image",
       },
     ],
+    links: [{ rel: "canonical", href: "https://pdfverse.site/" }],
   }),
   component: Home,
 });
@@ -363,11 +364,14 @@ function Home() {
               return (
                 <a
                   key={tool.slug}
-                  href={
-                    tool.slug === "pdf-editor"
-                      ? `/pdf-editor?returnCategory=${encodeURIComponent(activeCategory)}`
-                      : `/pdf/${tool.slug}?returnCategory=${encodeURIComponent(activeCategory)}`
-                  }
+                  href={tool.slug === "pdf-editor" ? "/pdf-editor" : `/pdf/${tool.slug}`}
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem("returnCategory", activeCategory);
+                    } catch {
+                      // Ignore storage errors
+                    }
+                  }}
                   aria-label={`${tool.title}: ${tool.description}`}
                   className="apple-card group flex h-full min-w-0 self-stretch flex-col rounded-[22px] p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
                 >
@@ -416,11 +420,14 @@ function Home() {
               return (
                 <a
                   key={`${tool.slug}-mobile`}
-                  href={
-                    tool.slug === "pdf-editor"
-                      ? `/pdf-editor?returnCategory=${encodeURIComponent(activeCategory)}`
-                      : `/pdf/${tool.slug}?returnCategory=${encodeURIComponent(activeCategory)}`
-                  }
+                  href={tool.slug === "pdf-editor" ? "/pdf-editor" : `/pdf/${tool.slug}`}
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem("returnCategory", activeCategory);
+                    } catch {
+                      // Ignore storage errors
+                    }
+                  }}
                   aria-label={`${tool.title}: ${tool.description}`}
                   className="apple-card group flex w-full min-w-0 items-center gap-3.5 rounded-[18px] p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
                 >

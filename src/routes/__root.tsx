@@ -258,7 +258,7 @@ function ensureToolsCategoryInUrl(
   );
 }
 
-const siteUrl = "https://pdfverse.pages.dev";
+const siteUrl = "https://pdfverse.site";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -348,7 +348,7 @@ export const Route =
         },
         {
           property: "og:image",
-          content: "https://pdfverse.pages.dev/logo.png",
+          content: "https://pdfverse.site/logo.png",
         },
 
         // Twitter
@@ -367,7 +367,7 @@ export const Route =
         },
         {
           name: "twitter:image",
-          content: "https://pdfverse.pages.dev/logo.png",
+          content: "https://pdfverse.site/logo.png",
         },
       ],
 

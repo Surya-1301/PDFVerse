@@ -2,67 +2,67 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Core pages -->
   <url>
-    <loc>https://pdfverse.pages.dev/</loc>
+    <loc>https://pdfverse.site/</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf-editor</loc>
+    <loc>https://pdfverse.site/pdf-editor</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/privacy</loc>
+    <loc>https://pdfverse.site/privacy</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/terms</loc>
+    <loc>https://pdfverse.site/terms</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/contact</loc>
+    <loc>https://pdfverse.site/contact</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/report-abuse</loc>
+    <loc>https://pdfverse.site/report-abuse</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/blog</loc>
+    <loc>https://pdfverse.site/blog</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/blog/how-to-merge-pdfs-online</loc>
+    <loc>https://pdfverse.site/blog/how-to-merge-pdfs-online</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/blog/how-to-remove-pages-from-a-pdf</loc>
+    <loc>https://pdfverse.site/blog/how-to-remove-pages-from-a-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/blog/jpg-to-pdf-converter-guide</loc>
+    <loc>https://pdfverse.site/blog/jpg-to-pdf-converter-guide</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/blog/how-to-password-protect-a-pdf</loc>
+    <loc>https://pdfverse.site/blog/how-to-password-protect-a-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -70,61 +70,61 @@
 
   <!-- Organize PDF tools -->
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/merge</loc>
+    <loc>https://pdfverse.site/pdf/merge</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/split</loc>
+    <loc>https://pdfverse.site/pdf/split</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/remove-pages</loc>
+    <loc>https://pdfverse.site/pdf/remove-pages</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/extract-pages</loc>
+    <loc>https://pdfverse.site/pdf/extract-pages</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/organize</loc>
+    <loc>https://pdfverse.site/pdf/organize</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/add-pages</loc>
+    <loc>https://pdfverse.site/pdf/add-pages</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/compare</loc>
+    <loc>https://pdfverse.site/pdf/compare</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/ocr</loc>
+    <loc>https://pdfverse.site/pdf/ocr</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/rotate</loc>
+    <loc>https://pdfverse.site/pdf/rotate</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/add-page-numbers</loc>
+    <loc>https://pdfverse.site/pdf/add-page-numbers</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -132,61 +132,61 @@
 
   <!-- Edit PDF tools -->
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/watermark</loc>
+    <loc>https://pdfverse.site/pdf/watermark</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/image-watermark</loc>
+    <loc>https://pdfverse.site/pdf/image-watermark</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/crop</loc>
+    <loc>https://pdfverse.site/pdf/crop</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/forms</loc>
+    <loc>https://pdfverse.site/pdf/forms</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/header-footer</loc>
+    <loc>https://pdfverse.site/pdf/header-footer</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/compress</loc>
+    <loc>https://pdfverse.site/pdf/compress</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/sign</loc>
+    <loc>https://pdfverse.site/pdf/sign</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/repair</loc>
+    <loc>https://pdfverse.site/pdf/repair</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/metadata-editor</loc>
+    <loc>https://pdfverse.site/pdf/metadata-editor</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/chat-with-pdf</loc>
+    <loc>https://pdfverse.site/pdf/chat-with-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -194,19 +194,19 @@
 
   <!-- PDF Security tools -->
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/protect</loc>
+    <loc>https://pdfverse.site/pdf/protect</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/unlock</loc>
+    <loc>https://pdfverse.site/pdf/unlock</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/redact</loc>
+    <loc>https://pdfverse.site/pdf/redact</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -214,37 +214,37 @@
 
   <!-- Convert to PDF tools -->
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/jpg-to-pdf</loc>
+    <loc>https://pdfverse.site/pdf/jpg-to-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/scan-to-pdf</loc>
+    <loc>https://pdfverse.site/pdf/scan-to-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/word-to-pdf</loc>
+    <loc>https://pdfverse.site/pdf/word-to-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/powerpoint-to-pdf</loc>
+    <loc>https://pdfverse.site/pdf/powerpoint-to-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/excel-to-pdf</loc>
+    <loc>https://pdfverse.site/pdf/excel-to-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/html-to-pdf</loc>
+    <loc>https://pdfverse.site/pdf/html-to-pdf</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -252,37 +252,37 @@
 
   <!-- Convert from PDF tools -->
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/pdf-to-jpg</loc>
+    <loc>https://pdfverse.site/pdf/pdf-to-jpg</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/pdf-to-word</loc>
+    <loc>https://pdfverse.site/pdf/pdf-to-word</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/pdf-to-text</loc>
+    <loc>https://pdfverse.site/pdf/pdf-to-text</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/extract-images</loc>
+    <loc>https://pdfverse.site/pdf/extract-images</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/pdf-to-powerpoint</loc>
+    <loc>https://pdfverse.site/pdf/pdf-to-powerpoint</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/pdf-to-excel</loc>
+    <loc>https://pdfverse.site/pdf/pdf-to-excel</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -290,37 +290,37 @@
 
   <!-- Batch tools -->
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/batch-compress</loc>
+    <loc>https://pdfverse.site/pdf/batch-compress</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/batch-protect</loc>
+    <loc>https://pdfverse.site/pdf/batch-protect</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/batch-unlock</loc>
+    <loc>https://pdfverse.site/pdf/batch-unlock</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/batch-watermark</loc>
+    <loc>https://pdfverse.site/pdf/batch-watermark</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/batch-header-footer</loc>
+    <loc>https://pdfverse.site/pdf/batch-header-footer</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pdfverse.pages.dev/pdf/batch-repair</loc>
+    <loc>https://pdfverse.site/pdf/batch-repair</loc>
     <lastmod>2026-09-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

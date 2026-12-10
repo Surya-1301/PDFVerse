@@ -4,8 +4,8 @@ import { Crop, Download, FileText, PenLine, Upload } from "lucide-react";
 import PdfEditor from "@/components/editor/PdfEditor";
 import { HowToUse } from "@/components/site/HowToUse";
 
-const EDITOR_URL = "https://pdfverse.pages.dev/pdf-editor";
-const EDITOR_IMAGE = "https://pdfverse.pages.dev/og-image.png";
+const EDITOR_URL = "https://pdfverse.site/pdf-editor";
+const EDITOR_IMAGE = "https://pdfverse.site/og-image.png";
 
 const editorJsonLd = {
   "@context": "https://schema.org",
@@ -25,7 +25,7 @@ const editorJsonLd = {
   publisher: {
     "@type": "Organization",
     name: "PDFVerse",
-    url: "https://pdfverse.pages.dev",
+    url: "https://pdfverse.site",
     logo: {
       "@type": "ImageObject",
       url: EDITOR_IMAGE,
@@ -41,7 +41,7 @@ const breadcrumbJsonLd = {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://pdfverse.pages.dev/",
+      item: "https://pdfverse.site/",
     },
     {
       "@type": "ListItem",
@@ -82,7 +82,10 @@ export const Route = createFileRoute("/pdf-editor")({
       },
       { name: "twitter:image", content: EDITOR_IMAGE },
     ],
-    links: [{ rel: "alternate", hrefLang: "en", href: EDITOR_URL }],
+    links: [
+      { rel: "canonical", href: EDITOR_URL },
+      { rel: "alternate", hrefLang: "en", href: EDITOR_URL },
+    ],
     scripts: [
       {
         type: "application/ld+json",

@@ -79,9 +79,9 @@ export const Route = createFileRoute("/pdf/$slug")({
     const title =
       `${loaderData.title} Online — Free PDF Tool | PDFVerse`;
     const url =
-      `https://pdfverse.pages.dev/pdf/${loaderData.slug}`;
+      `https://pdfverse.site/pdf/${loaderData.slug}`;
     const image =
-      "https://pdfverse.pages.dev/og-image.png";
+      "https://pdfverse.site/og-image.png";
 
     const jsonLd = {
       "@context": "https://schema.org",
@@ -100,7 +100,7 @@ export const Route = createFileRoute("/pdf/$slug")({
       publisher: {
         "@type": "Organization",
         name: "PDFVerse",
-        url: "https://pdfverse.pages.dev",
+        url: "https://pdfverse.site",
         logo: {
           "@type": "ImageObject",
           url: image,
@@ -116,7 +116,7 @@ export const Route = createFileRoute("/pdf/$slug")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://pdfverse.pages.dev/",
+          item: "https://pdfverse.site/",
         },
         {
           "@type": "ListItem",
@@ -190,7 +190,10 @@ export const Route = createFileRoute("/pdf/$slug")({
           content: image,
         },
       ],
-      links: [{ rel: "alternate", hrefLang: "en", href: url }],
+      links: [
+        { rel: "canonical", href: url },
+        { rel: "alternate", hrefLang: "en", href: url },
+      ],
       scripts: [
         {
           type: "application/ld+json",

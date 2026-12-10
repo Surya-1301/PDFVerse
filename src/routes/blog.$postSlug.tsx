@@ -36,8 +36,8 @@ export const Route = createFileRoute("/blog/$postSlug")({
     }
 
     const { post } = loaderData;
-    const url = `https://pdfverse.pages.dev/blog/${post.slug}`;
-    const image = "https://pdfverse.pages.dev/og-image.png";
+    const url = `https://pdfverse.site/blog/${post.slug}`;
+    const image = "https://pdfverse.site/og-image.png";
 
     // Format ISO date -> 2026-09-13 renders as September 13, 2026
     const publishDate = new Date(post.date).toISOString();
@@ -54,12 +54,12 @@ export const Route = createFileRoute("/blog/$postSlug")({
       author: {
         "@type": "Organization",
         name: "PDFVerse",
-        url: "https://pdfverse.pages.dev",
+        url: "https://pdfverse.site",
       },
       publisher: {
         "@type": "Organization",
         name: "PDFVerse",
-        url: "https://pdfverse.pages.dev",
+        url: "https://pdfverse.site",
         logo: {
           "@type": "ImageObject",
           url: image,
@@ -76,13 +76,13 @@ export const Route = createFileRoute("/blog/$postSlug")({
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://pdfverse.pages.dev/",
+          item: "https://pdfverse.site/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Blog",
-          item: "https://pdfverse.pages.dev/blog",
+          item: "https://pdfverse.site/blog",
         },
         {
           "@type": "ListItem",
@@ -107,7 +107,10 @@ export const Route = createFileRoute("/blog/$postSlug")({
         { name: "twitter:description", content: post.description },
         { name: "twitter:image", content: image },
       ],
-      links: [{ rel: "alternate", hrefLang: "en", href: url }],
+      links: [
+        { rel: "canonical", href: url },
+        { rel: "alternate", hrefLang: "en", href: url },
+      ],
       scripts: [
         {
           type: "application/ld+json",
