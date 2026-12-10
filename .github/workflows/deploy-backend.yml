@@ -1,0 +1,35 @@
+name: Deploy PDF Backend
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "pdf-backend/**"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to server via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ secrets.DEPLOY_PATH || '~/PDFVerse' }}
+            git pull origin main
+            cd pdf-backend
+            sudo docker build -t pdfverse-api .
+            sudo docker stop pdfverse-api || true
+            sudo docker rm pdfverse-api || true
+            sudo docker run -d \
+              --name pdfverse-api \
+              --restart unless-stopped \
+              -p 127.0.0.1:4000:4000 \
+              --env-file .env \
+              pdfverse-api
