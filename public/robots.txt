@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /*?returnCategory=
 
 Sitemap: https://pdfverse.site/sitemap.xml

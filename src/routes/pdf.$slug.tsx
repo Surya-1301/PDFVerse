@@ -305,11 +305,11 @@ function PdfToolPage() {
     ]);
 
     if (returnCategory && validCategories.has(returnCategory)) {
-      return `/?returnCategory=${encodeURIComponent(returnCategory)}`;
+      return "/";
     }
 
     // Direct visits/bookmarks fall back to the tool's normal category.
-    return `/?returnCategory=${encodeURIComponent(backCategory)}`;
+    return "/";
   })();
 
   return (

@@ -101,7 +101,7 @@ function getPdfEditorBackHref() {
       return "/";
     }
 
-    return `/?returnCategory=${encodeURIComponent(fromCategory)}`;
+    return "/";
   }
 
   return "/";

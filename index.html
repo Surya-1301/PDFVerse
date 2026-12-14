@@ -3,6 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Set canonical URL immediately before hydration to prevent duplicate indexing -->
+    <script>
+      (function() {
+        try {
+          var p = window.location.pathname;
+          if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+          var link = document.querySelector('link[rel="canonical"]');
+          if (!link) {
+            link = document.createElement('link');
+            link.rel = 'canonical';
+            document.head.appendChild(link);
+          }
+          link.href = 'https://pdfverse.site' + p;
+        } catch (e) {}
+      })();
+    </script>
     <!-- Prevent flash: apply saved theme before React hydrates -->
     <script>
       (function() {
