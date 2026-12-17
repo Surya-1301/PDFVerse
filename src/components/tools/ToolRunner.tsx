@@ -35,8 +35,8 @@ const inputClass =
 const ENV_PDF_API_BASE = import.meta.env.VITE_PDF_API_BASE_URL?.trim();
 const PDF_API_BASE_URL =
   isNative() && (!ENV_PDF_API_BASE || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(ENV_PDF_API_BASE))
-    ? "https://129-80-30-237.sslip.io"
-    : ENV_PDF_API_BASE || "https://129-80-30-237.sslip.io";
+    ? "https://api.pdfverse.site"
+    : ENV_PDF_API_BASE || "https://api.pdfverse.site";
 
 type PreviewDescriptor = {
   url: string;

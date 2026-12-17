@@ -50,7 +50,7 @@ jobs:
       - name: Build web app
         run: npm run build
         env:
-          VITE_PDF_API_BASE_URL: https://129-80-30-237.sslip.io
+          VITE_PDF_API_BASE_URL: https://api.pdfverse.site
 
       - name: Sync Capacitor
         run: npx cap sync android
