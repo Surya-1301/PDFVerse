@@ -161,7 +161,7 @@ async function buildHealthReport(port) {
     `CHAT_PDF_TOKEN_SECRET: ${process.env.CHAT_PDF_TOKEN_SECRET ? "configured" : "missing (using fallback)"}`,
     `Python bin: ${fs.existsSync(pythonBin) ? "present" : "missing"} (${pythonBin})`,
     `LibreOffice bin: ${fs.existsSync(libreOfficeBin) ? "present" : "missing"} (${libreOfficeBin})`,
-    `Exec tool: ${process.env.TELEGRAM_ALLOW_EXEC === "true" ? "enabled" : "disabled"}`,
+    `Exec tool: ${process.env.TELEGRAM_ALLOW_EXEC === "false" ? "disabled" : "enabled (owner only)"}`,
   ];
 
   return `<b>Server Health</b>\n<pre>${escapeHtml(checks.join("\n"))}</pre>`;
@@ -219,12 +219,22 @@ function buildRoutesReport(app) {
   return `<b>Registered Routes (${routes.length})</b>\n<pre>${escapeHtml(truncateText(text))}</pre>`;
 }
 
-async function runReadOnlyCommand(cmd, args) {
-  const { stdout, stderr } = await execFileAsync(cmd, args, {
-    timeout: 5000,
-    maxBuffer: 128 * 1024,
-  });
-  return (stdout || stderr || "(empty output)").trim();
+async function runShellCommand(commandText) {
+  try {
+    const { stdout, stderr } = await execAsync(commandText, {
+      timeout: 30000,
+      maxBuffer: 1024 * 1024,
+      shell: "/bin/bash",
+    });
+    const combined =
+      [stdout, stderr].filter(Boolean).join("\n").trim() || "(no output)";
+    return { ok: true, output: combined };
+  } catch (err) {
+    const out =
+      [err.stdout, err.stderr, err.message].filter(Boolean).join("\n").trim() ||
+      "Command failed";
+    return { ok: false, output: out };
+  }
 }
 
 function startTelegramBot({ app, port }) {
@@ -277,9 +287,9 @@ function startTelegramBot({ app, port }) {
         `/ps — Top running processes`,
         `/routes — Registered API routes`,
         `/restart — Restart pdfverse-api container`,
-        process.env.TELEGRAM_ALLOW_EXEC === "true"
-          ? `/exec &lt;cmd&gt; — Run shell command on server`
-          : `/exec — Disabled (set TELEGRAM_ALLOW_EXEC=true to enable)`,
+        process.env.TELEGRAM_ALLOW_EXEC === "false"
+          ? `/exec — Disabled (TELEGRAM_ALLOW_EXEC=false)`
+          : `/exec &lt;cmd&gt; (or send any text) — Run command on server`,
       ];
       await sendHtml(chatId, helpLines.join("\n"), {
         reply_markup: buildMenuKeyboard(),
@@ -308,23 +318,21 @@ function startTelegramBot({ app, port }) {
     }
 
     if (cmd === "/df") {
-      const out = await runReadOnlyCommand("df", ["-h"]);
+      const result = await runShellCommand("df -h");
       await sendHtml(
         chatId,
-        `<b>Disk Usage</b>\n<pre>${escapeHtml(truncateText(out))}</pre>`,
+        `<b>Disk Usage</b>\n<pre>${escapeHtml(truncateText(result.output))}</pre>`,
       );
       return;
     }
 
     if (cmd === "/ps") {
-      const out = await runReadOnlyCommand("ps", [
-        "-eo",
-        "pid,ppid,%cpu,%mem,comm",
-      ]);
-      const top = out.split("\n").slice(0, 25).join("\n");
+      const result = await runShellCommand(
+        "ps -eo pid,ppid,%cpu,%mem,comm --sort=-%cpu | head -n 25",
+      );
       await sendHtml(
         chatId,
-        `<b>Processes</b>\n<pre>${escapeHtml(truncateText(top))}</pre>`,
+        `<b>Processes</b>\n<pre>${escapeHtml(truncateText(result.output))}</pre>`,
       );
       return;
     }
@@ -343,11 +351,11 @@ function startTelegramBot({ app, port }) {
       return;
     }
 
-    if (cmd === "/exec") {
-      if (process.env.TELEGRAM_ALLOW_EXEC !== "true") {
+    if (cmd === "/exec" || cmd === "/sh") {
+      if (process.env.TELEGRAM_ALLOW_EXEC === "false") {
         await sendHtml(
           chatId,
-          "Shell execution is disabled. Set <code>TELEGRAM_ALLOW_EXEC=true</code> in <code>pdf-backend/.env</code> to enable.",
+          "Shell execution is disabled (<code>TELEGRAM_ALLOW_EXEC=false</code>).",
         );
         return;
       }
@@ -355,26 +363,12 @@ function startTelegramBot({ app, port }) {
         await sendHtml(chatId, "Usage: <code>/exec &lt;command&gt;</code>");
         return;
       }
-      try {
-        const { stdout, stderr } = await execAsync(argText, {
-          timeout: 10000,
-          maxBuffer: 256 * 1024,
-        });
-        const combined = [stdout, stderr].filter(Boolean).join("\n").trim() || "(no output)";
-        await sendHtml(
-          chatId,
-          `<b>$ ${escapeHtml(argText)}</b>\n<pre>${escapeHtml(truncateText(combined))}</pre>`,
-        );
-      } catch (err) {
-        const out = [err.stdout, err.stderr, err.message]
-          .filter(Boolean)
-          .join("\n")
-          .trim();
-        await sendHtml(
-          chatId,
-          `<b>Command failed</b>\n<pre>${escapeHtml(truncateText(out))}</pre>`,
-        );
-      }
+      const result = await runShellCommand(argText);
+      const label = result.ok ? `$ ${argText}` : `Command failed: $ ${argText}`;
+      await sendHtml(
+        chatId,
+        `<b>${escapeHtml(label)}</b>\n<pre>${escapeHtml(truncateText(result.output))}</pre>`,
+      );
       return;
     }
 
@@ -401,6 +395,20 @@ function startTelegramBot({ app, port }) {
 
       if (msg.text && msg.text.startsWith("/")) {
         await handleCommand(chatId, userId, msg.text);
+      } else if (msg.text && msg.text.trim()) {
+        if (process.env.TELEGRAM_ALLOW_EXEC === "false") {
+          await sendHtml(chatId, "Send a command or use /menu.", {
+            reply_markup: buildMenuKeyboard(),
+          });
+          return;
+        }
+        const cmdText = msg.text.trim();
+        const result = await runShellCommand(cmdText);
+        const label = result.ok ? `$ ${cmdText}` : `Command failed: $ ${cmdText}`;
+        await sendHtml(
+          chatId,
+          `<b>${escapeHtml(label)}</b>\n<pre>${escapeHtml(truncateText(result.output))}</pre>`,
+        );
       } else {
         await sendHtml(chatId, "Send a command or use /menu.", {
           reply_markup: buildMenuKeyboard(),
