@@ -10,6 +10,9 @@ const { execFile } = require("child_process");
 const crypto = require("crypto");
 
 const { indexDocument, answerFromDocument } = require("./rag");
+const { installLogHook, startTelegramBot } = require("./telegramBot");
+
+installLogHook();
 
 const app = express();
 app.disable("x-powered-by");
@@ -4407,5 +4410,7 @@ app.listen(
         "gemini-3.7-flash"
       }`,
     );
+
+    startTelegramBot({ app, port: PORT });
   },
 );
