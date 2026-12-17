@@ -51,9 +51,9 @@ RUN python3 -m playwright install chromium
 
 COPY . .
 
-ENV PORT=10000
-ENV PYTHON_BIN=/usr/bin/python3
-ENV LIBREOFFICE_BIN=/usr/bin/soffice
+ENV PORT=10000 \
+    PYTHON_BIN=/usr/bin/python3 \
+    LIBREOFFICE_BIN=/usr/bin/soffice
 
 EXPOSE 10000
 

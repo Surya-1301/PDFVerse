@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -17,6 +21,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          command_timeout: 30m
           script: |
             set -e
             cd ${{ secrets.DEPLOY_PATH || '~/PDFVerse' }}
@@ -31,3 +36,4 @@ jobs:
               -p 127.0.0.1:4000:4000 \
               --env-file .env \
               pdfverse-api
+            sudo docker image prune -f || true
