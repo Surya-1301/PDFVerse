@@ -1,13 +1,13 @@
 # PDFVerse
 
 [![GitHub release](https://img.shields.io/github/v/release/Surya-1301/PDFVerse)](https://github.com/Surya-1301/PDFVerse/releases)
-[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fpdfverse.pages.dev&label=live%20site)](https://pdfverse.pages.dev)
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fpdfverse.site&label=live%20site)](https://pdfverse.site)
 [![Android app](https://img.shields.io/badge/Android-APK_download-3DDC84?logo=android&logoColor=white)](https://downloadpdfverse.dpdns.org)
 [![License](https://img.shields.io/github/license/Surya-1301/PDFVerse)](LICENSE)
 
-![PDFVerse Home](public/home.png)
+![PDFVerse Home](public/og.png)
 
-**Free online PDF editor & 43-tool PDF suite — edit, organize, convert, compress, protect, sign, OCR, and chat with PDFs right in your browser.**
+**Free online PDF editor & 46-tool PDF suite — edit, organize, convert, compress, protect, sign, OCR, summarize, translate, smart rename, and chat with PDFs right in your browser.**
 
 No sign-up. No watermarks on output. Most tools run 100% locally on your device, so your documents never leave your computer.
 
@@ -15,7 +15,7 @@ No sign-up. No watermarks on output. Most tools run 100% locally on your device,
 
 | 🌐 Live site | 📱 Android app |
 |---|---|
-| [pdfverse.pages.dev](https://pdfverse.pages.dev) | [downloadpdfverse.dpdns.org](https://downloadpdfverse.dpdns.org) |
+| [pdfverse.site](https://pdfverse.site) | [downloadpdfverse.dpdns.org](https://downloadpdfverse.dpdns.org) |
 
 </div>
 
@@ -37,19 +37,22 @@ PDFVerse is crafted with an **Apple Fluid UI** design system:
 
 ![PDFVerse Download](public/screenshots/app.png)
 
-PDFVerse is also available as a native Android app — all 43 tools wrapped with **Capacitor 8**.
+PDFVerse is also available as a native Android app — all 46 tools wrapped with **Capacitor 8**.
 
 📥 **Download:** https://downloadpdfverse.dpdns.org
 
 - Free forever, no account needed
 - Most tools work fully offline on your device
+- Built-in update checker notifies you when a new APK release is available
+- Every release ships as `Pdfverse-v<version>.apk` with a matching `.sha256` checksum
+- Signed release APK builds supported via GitHub Secrets (`ANDROID_KEYSTORE_*`)
 - New releases are published on the [GitHub releases page](https://github.com/Surya-1301/PDFVerse/releases) — the download page always points to the latest APK
 
-> The APK is debug-signed, so Android will show an "unknown developer" warning during sideloading. This is expected for apps installed outside the Play Store.
+> Because the app is distributed outside the Play Store, Android may show a standard sideload warning when installing the APK directly.
 
 ---
 
-## Features (43 Tools)
+## Features (46 Tools)
 
 Every tool has its own dedicated page with step-by-step instructions, FAQs, and related tools.
 
@@ -78,6 +81,9 @@ Every tool has its own dedicated page with step-by-step instructions, FAQs, and 
 |---|---|
 | PDF Editor | Full interactive editor: edit existing PDF text (with embedded font & Google Fonts matching), add text, images, signatures, highlights, whiteout, freehand draw, shapes, clickable links, undo/redo (`Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y`), duplicate (`Ctrl+D`), and page management |
 | Chat with PDF | AI-powered RAG document Q&A, summarization, and key-detail extraction |
+| Summarize PDF | One-click AI summary, key takeaways, action items, or interactive study flashcards |
+| Translate PDF | Page-by-page AI translation with side-by-side preview and translated PDF / `.txt` export |
+| Smart Rename PDF | Auto-extract title, author, subject, keywords, and clean filenames with AI |
 | Compress PDF | Reduce file size with quality control |
 | Add watermark | Text watermarks with opacity & rotation |
 | Image watermark | Logo watermarks (PNG transparency supported) |
@@ -177,7 +183,7 @@ PDFVerse/
 │  │  └─ theme/                # ThemeProvider, ThemeSwitcher
 │  ├─ lib/
 │  │  ├─ pdf/                  # toolkit, textlayer, export, tools, types
-│  │  ├─ pdfTools.ts           # Catalog of all 43 tools
+│  │  ├─ pdfTools.ts           # Catalog of all 46 tools
 │  │  ├─ pdfEditorLaunch.ts    # Landing-to-editor file handoff
 │  │  ├─ native.ts             # Capacitor native helpers
 │  │  └─ toolFaqs.ts           # Per-tool FAQ content
@@ -317,8 +323,8 @@ All `POST` file endpoints accept `multipart/form-data` with a `file` field and r
 
 - **Browser tools:** Files never leave the user's device. No upload, no tracking of document contents.
 - **Server conversions:** Files are uploaded over HTTPS, processed, and temporary copies are automatically deleted. Uploaded documents are never used for advertising, profiling, or sale.
-- Full details: https://pdfverse.pages.dev/privacy
-- Report abuse: https://pdfverse.pages.dev/report-abuse
+- Full details: https://pdfverse.site/privacy
+- Report abuse: https://pdfverse.site/report-abuse
 
 ---
 
