@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<!-- PDFVerse download page | Netlify -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download PDFVerse for Android — Free PDF App</title>
+<meta name="description" content="Download the free PDFVerse Android app. All 43 PDF tools in your pocket — merge, split, compress, convert, sign, OCR and protect PDFs offline. No sign-up.">
+<meta property="og:title" content="Download PDFVerse for Android">
+<meta property="og:description" content="The free PDF toolkit as an Android app. 43 tools, offline-ready, no account needed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://downloadpdfverse.dpdns.org/">
+<meta property="og:image" content="https://downloadpdfverse.dpdns.org/icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Download PDFVerse for Android">
+<meta name="twitter:description" content="All 43 PDF tools in your pocket. Free, offline-ready, open source.">
+<meta name="twitter:image" content="https://downloadpdfverse.dpdns.org/icon.png">
+<meta name="theme-color" content="#020617">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#020617; --surface:#0b0d18; --card:#12141f; --border:#232636;
+    --text-1:#f1f5f9; --text-3:#8b8fa3;
+    --accent:#7c3aed; --accent-fg:#c4b5fd;
+    --accent-gradient:linear-gradient(135deg,#7c3aed 0%,#8b5cf6 45%,#9333ea 100%);
+    --accent-glow:rgba(124,58,237,.30); --accent-light:rgba(124,58,237,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text-1);font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:72rem;margin:0 auto;padding:0 1rem}
+  @media(min-width:640px){.wrap{padding:0 1.5rem}}
+  .glow{position:absolute;border-radius:9999px;filter:blur(90px);pointer-events:none}
+  a{color:inherit}
+  /* hero */
+  .hero{position:relative;padding:3rem 0 1rem}
+  @media(min-width:1024px){.hero{padding:4.5rem 0 1.5rem}}
+  .hero-grid{display:grid;gap:3rem;align-items:center}
+  @media(min-width:1024px){.hero-grid{grid-template-columns:1fr 1fr}}
+  .badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(124,58,237,.4);background:var(--accent-light);border-radius:9999px;padding:.375rem 1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.25rem}
+  .badge .ver{color:var(--accent-fg)}
+  .appicon{height:6rem;width:6rem;border-radius:1.75rem;box-shadow:0 20px 48px -12px var(--accent-glow);margin-bottom:1.5rem}
+  h1{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:1rem}
+  @media(min-width:640px){h1{font-size:3rem}}
+  .lede{color:var(--text-3);font-size:1.125rem;max-width:28rem;margin-bottom:.75rem}
+  .platform{color:var(--text-3);font-size:.875rem;font-weight:500;margin-bottom:2rem}
+  .cta-row{display:flex;flex-direction:column;gap:1rem;align-items:stretch}
+  @media(min-width:640px){.cta-row{flex-direction:row;align-items:center}}
+  .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;background:var(--accent-gradient);color:#fff;font-weight:700;font-size:1.125rem;padding:1rem 2rem;border-radius:1rem;text-decoration:none;box-shadow:0 12px 32px -8px var(--accent-glow);transition:transform .15s,filter .15s}
+  .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .btn-primary svg{height:1.5rem;width:1.5rem}
+  .btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--border);color:var(--text-1);font-weight:600;padding:1rem 1.5rem;border-radius:1rem;text-decoration:none;transition:transform .15s,border-color .15s}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:rgba(124,58,237,.45)}
+  .btn-ghost svg{height:1.25rem;width:1.25rem}
+  .micro{margin-top:1.25rem;font-size:.75rem;color:var(--text-3)}
+  .hero-text{text-align:center}
+  .hero-text .appicon{margin-left:auto;margin-right:auto}
+  .hero-text .lede{margin-left:auto;margin-right:auto}
+  .hero-text .cta-row{justify-content:center}
+  @media(min-width:1024px){
+    .hero-text{text-align:left}
+    .hero-text .appicon{margin-left:0;margin-right:0}
+    .hero-text .lede{margin-left:0;margin-right:0}
+    .hero-text .cta-row{justify-content:flex-start}
+  }
+  /* phone */
+  .phone-wrap{position:relative;width:280px;margin:0 auto}
+  @media(min-width:640px){.phone-wrap{width:300px}}
+  .phone-glow{position:absolute;inset:-2rem;border-radius:3rem;background:var(--accent-glow);opacity:.35;filter:blur(60px)}
+  .phone{position:relative;overflow:hidden;border-radius:2.5rem;border:6px solid #1e1b2e;background:#0b0d18;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+  .notch{display:flex;justify-content:center;padding-top:.5rem}
+  .notch div{height:1.25rem;width:7rem;border-radius:9999px;background:#1e1b2e}
+  .phone-head{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem .5rem}
+  .phone-head img{height:2rem;width:2rem;border-radius:.5rem}
+  .phone-head b{font-size:.875rem;display:block;line-height:1.2}
+  .phone-head small{font-size:.65rem;color:#8b8fa3}
+  .phone-search{margin:0 1rem .75rem;border-radius:.75rem;padding:.5rem .75rem;font-size:.7rem;background:#171a26;color:#8b8fa3}
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:0 1rem 1rem}
+  .tile{border:1px solid #232636;background:#12141f;border-radius:.75rem;padding:.75rem}
+  .tile .ic{height:2rem;width:2rem;border-radius:.5rem;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin-bottom:.5rem}
+  .tile .ic svg{height:1rem;width:1rem;color:var(--accent-fg)}
+  .tile b{font-size:.7rem;display:block}
+  .tile small{font-size:.58rem;color:#8b8fa3}
+  .phone-bar{display:flex;justify-content:space-around;border-top:1px solid #232636;background:#0b0d18;padding:.75rem 1rem}
+  .phone-bar svg{height:1.25rem;width:1.25rem;color:#4a4e63}
+  .phone-bar svg.on{color:var(--accent-fg)}
+  .chip{position:absolute;display:none;align-items:center;gap:.5rem;border:1px solid var(--border);background:#12141f;border-radius:1rem;padding:.5rem .75rem;box-shadow:0 10px 25px rgba(0,0,0,.5);font-size:.75rem;font-weight:600;white-space:nowrap}
+  @media(min-width:640px){.chip{display:inline-flex}}
+  .chip svg{height:1rem;width:1rem}
+  .chip-1{left:-4rem;top:6rem}
+  .chip-2{right:-3.5rem;top:10rem}
+  /* stats */
+  .stats{margin-top:5rem;border:1px solid var(--border);background:rgba(18,20,31,.35);border-radius:1.5rem;padding:2rem 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;text-align:center}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stats b{font-size:1.875rem;font-weight:800;display:block}
+  .stats span{font-size:.875rem;color:var(--text-3)}
+  /* sections */
+  section.block{margin-top:6rem;position:relative}
+  .kicker{text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-fg);margin-bottom:.75rem}
+  h2.sec{text-align:center;font-size:1.875rem;font-weight:800;letter-spacing:-.02em;margin-bottom:3rem}
+  .feat-grid{display:grid;gap:1.25rem}
+  @media(min-width:640px){.feat-grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.feat-grid{grid-template-columns:repeat(3,1fr)}}
+  .feat{border:1px solid var(--border);background:rgba(18,20,31,.45);border-radius:1rem;padding:1.5rem;transition:transform .15s,border-color .15s}
+  .feat:hover{transform:translateY(-4px);border-color:rgba(124,58,237,.35)}
+  .feat .ic{height:3rem;width:3rem;border-radius:.75rem;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+  .feat .ic svg{height:1.5rem;width:1.5rem;color:var(--accent-fg)}
+  .feat h3{font-weight:700;margin-bottom:.5rem}
+  .feat p{font-size:.875rem;color:var(--text-3)}
+  /* download card */
+  .dl-card{position:relative;overflow:hidden;border:1px solid rgba(124,58,237,.35);background:var(--accent-light);border-radius:2rem;padding:3rem 1.5rem;text-align:center}
+  @media(min-width:640px){.dl-card{padding:3rem}}
+  .dl-card h2{font-size:1.875rem;font-weight:800;margin-bottom:.75rem}
+  .dl-card .meta{color:var(--text-3);max-width:28rem;margin:0 auto 2rem}
+  .dl-card .fine{margin-top:1.5rem;font-size:.75rem;color:var(--text-3)}
+  .dl-card .fine a{color:var(--accent-fg)}
+  /* steps */
+  .steps-sub{text-align:center;color:var(--text-3);max-width:28rem;margin:0 auto 2.5rem}
+  .steps{display:grid;gap:1.25rem}
+  @media(min-width:768px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{border:1px solid var(--border);background:rgba(18,20,31,.45);border-radius:1rem;padding:1.5rem}
+  .step .n{height:2.5rem;width:2.5rem;border-radius:9999px;background:var(--accent-gradient);color:#fff;font-weight:800;font-size:1.125rem;display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+  .step h3{font-weight:700;margin-bottom:.5rem}
+  .step p{font-size:.875rem;color:var(--text-3)}
+  /* faq */
+  .faq-narrow{max-width:48rem;margin:0 auto}
+  .faq{border:1px solid var(--border);background:rgba(18,20,31,.4);border-radius:1rem;margin-bottom:.75rem;overflow:hidden}
+  .faq button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:none;border:0;color:var(--text-1);font-weight:600;font-size:1rem;padding:1rem 1.25rem;cursor:pointer;text-align:left;font-family:inherit}
+  .faq button svg{height:1.25rem;width:1.25rem;color:var(--text-3);flex-shrink:0;transition:transform .2s}
+  .faq.open button svg{transform:rotate(180deg)}
+  .faq .a{display:none;padding:0 1.25rem 1.25rem;font-size:.875rem;color:var(--text-3)}
+  .faq.open .a{display:block}
+  /* support */
+  .support{border:1px solid var(--border);background:rgba(18,20,31,.35);border-radius:2rem;padding:2.5rem 1.5rem;text-align:center;max-width:48rem;margin:6rem auto 5rem}
+  .support svg.bell{height:2rem;width:2rem;color:var(--accent-fg);margin:0 auto 1rem;display:block}
+  .support h2{font-size:1.5rem;font-weight:800;margin-bottom:.75rem}
+  .support p{font-size:.875rem;color:var(--text-3);max-width:28rem;margin:0 auto 1.5rem}
+  .support .row{display:flex;flex-direction:column;gap:.75rem;align-items:center;justify-content:center}
+  @media(min-width:640px){.support .row{flex-direction:row}}
+  .grad-text{background:var(--accent-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .trust{display:flex;gap:1.25rem;justify-content:center;margin-top:1.1rem;flex-wrap:wrap}
+  @media(min-width:1024px){.trust{justify-content:flex-start}}
+  .trust-item{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--text-3)}
+  .trust-item svg{height:.95rem;width:.95rem;color:var(--accent-fg)}
+  .trust-item b{color:var(--text-1);font-weight:700}
+  .req-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;max-width:36rem;margin:2rem auto 0;text-align:center}
+  @media(min-width:640px){.req-grid{grid-template-columns:repeat(4,1fr)}}
+  .req-grid div{border:1px solid var(--border);background:rgba(2,6,23,.5);border-radius:.9rem;padding:.9rem .5rem}
+  .req-grid b{display:block;font-size:1.05rem;font-weight:800}
+  .req-grid span{font-size:.72rem;color:var(--text-3)}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.visible{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  footer.site{border-top:1px solid var(--border);padding:2.5rem 0 2rem;font-size:.8rem;color:var(--text-3)}
+  .foot-grid{display:grid;gap:2.25rem;text-align:center}
+  .foot-links{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;width:100%;max-width:26rem;margin:0 auto}
+  @media(min-width:768px){
+    .foot-grid{grid-template-columns:1.4fr 1fr 1fr;text-align:left;gap:2rem}
+    .foot-links{display:contents;max-width:none;margin:0}
+  }
+  .foot-grid h4{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-1);margin-bottom:.9rem}
+  .foot-grid a{display:block;color:var(--text-3);text-decoration:none;margin-bottom:.55rem;font-size:.85rem}
+  .foot-grid a:hover{color:var(--accent-fg)}
+  .foot-brand{display:flex;align-items:center;gap:.6rem;justify-content:center}
+  @media(min-width:768px){.foot-brand{justify-content:flex-start}}
+  .foot-brand img{height:2rem;width:2rem;border-radius:.6rem}
+  .foot-brand b{color:var(--text-1)}
+  .foot-base{margin-top:2.25rem;padding-top:1.5rem;border-top:1px solid var(--border);text-align:center;font-size:.75rem}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="glow" style="left:50%;top:0;height:24rem;width:24rem;transform:translateX(-50%);background:var(--accent-glow);opacity:.4"></div>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="badge">📱 Android app <span class="ver" id="heroVer"></span></div>
+        <div><img class="appicon" src="icon.png" alt="PDFVerse app icon"></div>
+        <h1>PDFVerse <span class="grad-text">for Android</span></h1>
+        <p class="lede">All 43 PDF tools in your pocket. Merge, split, compress, convert, sign and protect PDFs — free, offline-ready, no sign-up.</p>
+        <p class="platform">Android 7.0 and newer</p>
+        <div class="cta-row">
+          <a class="btn-primary" id="dlTop" href="https://github.com/Surya-1301/PDFVerse/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span id="dlTopText">Finding latest version…</span>
+          </a>
+          <a class="btn-ghost" href="https://github.com/Surya-1301/PDFVerse/releases">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            All releases
+          </a>
+        </div>
+        <p class="micro">Free forever · No account · Open source</p>
+        <div class="trust">
+          <span class="trust-item" id="starWrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><b id="starCount">…</b>&nbsp;GitHub stars</span>
+          <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Open source</span>
+          <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Private by design</span>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-glow"></div>
+        <div class="phone">
+          <div class="notch"><div></div></div>
+          <div class="phone-head">
+            <img src="icon.png" alt="">
+            <div><b>PDFVerse</b><small>43 tools ready</small></div>
+          </div>
+          <div class="phone-search">Search tools…</div>
+          <div class="tool-grid" id="toolGrid"></div>
+          <div class="phone-bar">
+            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+        </div>
+        <div class="chip chip-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="2"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+          Works offline
+        </div>
+        <div class="chip chip-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          43 tools
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats reveal">
+    <div><b>43</b><span>PDF tools</span></div>
+    <div><b>100%</b><span>Free forever</span></div>
+    <div><b>0</b><span>Accounts needed</span></div>
+    <div><b>7.0+</b><span>Android support</span></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="block reveal">
+    <p class="kicker">Features</p>
+    <h2 class="sec">Your PDF toolkit, everywhere</h2>
+    <div class="feat-grid" id="featGrid"></div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="block reveal">
+    <div class="dl-card">
+      <div class="glow" style="right:-5rem;top:-5rem;height:16rem;width:16rem;background:var(--accent-glow)"></div>
+      <p class="kicker">Download</p>
+      <h2>Get PDFVerse for your phone</h2>
+      <p class="meta" id="dlMeta">Checking for the latest release…</p>
+      <a class="btn-primary" id="dlMain" href="https://github.com/Surya-1301/PDFVerse/releases/latest" style="font-size:1rem;padding:.9rem 1.75rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        <span id="dlMainText">Finding latest version…</span>
+      </a>
+      <div class="req-grid">
+        <div><b id="reqVer">…</b><span>Version</span></div>
+        <div><b id="reqSize">…</b><span>APK size</span></div>
+        <div><b>7.0+</b><span>Android</span></div>
+        <div><b>Free</b><span>No account</span></div>
+      </div>
+      <p class="fine">Found a problem with this build? <a href="https://github.com/Surya-1301/PDFVerse/issues/new">Report a bug</a></p>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="block reveal">
+    <h2 class="sec">Install in under a minute</h2>
+    <p class="steps-sub">The app isn't on the Play Store yet, so you'll install it directly. It's quick and safe.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Download the APK</h3><p>Tap the download button above to get the latest APK file on your phone.</p></div>
+      <div class="step"><div class="n">2</div><h3>Allow the install</h3><p>Open the file. Android will ask you to allow installs from your browser — tap Allow.</p></div>
+      <div class="step"><div class="n">3</div><h3>Install &amp; open</h3><p>Tap Install, then Open. That's it — all 43 tools are ready to use.</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block reveal">
+    <div class="faq-narrow">
+      <p class="kicker">FAQ</p>
+      <h2 class="sec">Questions, answered</h2>
+      <div id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- SUPPORT -->
+  <div class="support reveal">
+    <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    <h2>Keep PDFVerse free</h2>
+    <p>PDFVerse is free and open source. If it helps you, support the project by starring it on GitHub, sharing it, or reporting problems you find.</p>
+    <div class="row">
+      <a class="btn-ghost" href="https://github.com/Surya-1301/PDFVerse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Star on GitHub
+      </a>
+      <a class="btn-ghost" href="https://github.com/Surya-1301/PDFVerse/releases" style="border:0;color:var(--accent-fg)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        Check for updates
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><img src="icon.png" alt=""><b>PDFVerse</b></div>
+        <p style="margin-top:.9rem;font-size:.85rem;max-width:20rem">Free online PDF tools — edit, organize, convert and protect PDFs. Now also as an Android app.</p>
+      </div>
+      <div class="foot-links">
+        <div>
+          <h4>Download</h4>
+          <a href="https://github.com/Surya-1301/PDFVerse/releases/latest">Latest APK</a>
+          <a href="https://github.com/Surya-1301/PDFVerse/releases">All releases</a>
+          <a href="https://github.com/Surya-1301/PDFVerse/issues/new">Report a bug</a>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="https://pdfverse.pages.dev">Website</a>
+          <a href="https://github.com/Surya-1301/PDFVerse">GitHub</a>
+          <a href="https://pdfverse.pages.dev/privacy">Privacy</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-base">© 2026 PDFVerse · Free &amp; open source</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var REPO = "Surya-1301/PDFVerse";
+
+  /* ---- phone mockup tool tiles ---- */
+  var tools = [
+    ["Merge PDF","organize","M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 2v20"],
+    ["Split PDF","organize","M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"],
+    ["Compress","convert","M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M16 17l-4-4-4 4"],
+    ["Protect","security","M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"],
+    ["OCR PDF","organize","M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"],
+    ["Sign PDF","edit","M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"]
+  ];
+  var grid = document.getElementById("toolGrid");
+  tools.forEach(function(t){
+    var d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = '<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+t[2]+'"/></svg></div><b>'+t[0]+'</b><small>'+t[1]+'</small>';
+    grid.appendChild(d);
+  });
+
+  /* ---- features ---- */
+  var feats = [
+    ["All 43 PDF tools","Merge, split, compress, convert, sign, OCR, redact — the full toolkit, in your pocket.","M12 3l1.9 5.8L19.7 10l-5.8 1.9L12 17.7l-1.9-5.8L4.3 10l5.8-1.9z"],
+    ["Works offline","Most tools run entirely on your device. No connection needed once installed.","M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 3.9-2.3M19 12.9a10 10 0 0 0-1.8-1.3M12 20h.01"],
+    ["Private by design","Your files stay on your phone. Nothing is uploaded unless a tool needs the server.","M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"],
+    ["Fast & lightweight","Native app shell with your familiar PDFVerse interface. No browser tabs, no clutter.","M13 2 3 14h7l-1 8 10-12h-7l1-8z"],
+    ["No sign-up, no ads","Open the app and start working. No accounts, no subscriptions, no interruptions.","M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"],
+    ["Free & open source","The full source code is public on GitHub. Audit it, star it, contribute.","M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4M9 18c-4.51 2-5-2-7-2"]
+  ];
+  var fg = document.getElementById("featGrid");
+  feats.forEach(function(f){
+    var d = document.createElement("div");
+    d.className = "feat";
+    d.innerHTML = '<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+f[2]+'"/></svg></div><h3>'+f[0]+'</h3><p>'+f[1]+'</p>';
+    fg.appendChild(d);
+  });
+
+  /* ---- FAQ ---- */
+  var faqs = [
+    ["Why does Android warn about an unknown developer?","The APK is signed with a debug key and isn't distributed through the Play Store yet, so Android shows a standard warning for apps installed outside the store. The app is open source — you can inspect every line of code on GitHub. This warning will go away once PDFVerse is published on the Play Store."],
+    ["Is the app really free?","Yes — completely free, no sign-up, no ads, no premium tier. PDFVerse is an open-source project."],
+    ["Does it work without the internet?","Mostly, yes. The tools that run in your browser on the website (merge, split, compress, protect, OCR and more) work fully offline in the app. The handful of server-powered conversions (like Word/Excel to PDF) need a connection."],
+    ["Which Android versions are supported?","Android 7.0 (Nougat) and newer. If your phone was made in the last 8 years, you're covered."],
+    ["How do I update the app?","Download the newest APK from this page and install it over the old version — your data is kept. In-app update checks are planned for a future release."],
+    ["Is my data private?","Yes. Files you process with on-device tools never leave your phone. Server-side conversions transmit files over HTTPS and temporary copies are deleted after processing."]
+  ];
+  var fl = document.getElementById("faqList");
+  faqs.forEach(function(f){
+    var d = document.createElement("div");
+    d.className = "faq";
+    d.innerHTML = '<button type="button" aria-expanded="false"><span>'+f[0]+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="a">'+f[1]+'</div>';
+    var btn = d.querySelector("button");
+    btn.addEventListener("click", function(){
+      var open = d.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    fl.appendChild(d);
+  });
+
+  /* ---- scroll reveal ---- */
+  (function(){
+    if(!("IntersectionObserver" in window)){ document.querySelectorAll(".reveal").forEach(function(e){e.classList.add("visible")}); return; }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("visible"); io.unobserve(e.target); } }); }, {threshold:.12});
+    document.querySelectorAll(".reveal").forEach(function(e){ io.observe(e); });
+  })();
+
+  /* ---- GitHub stars ---- */
+  fetch("https://api.github.com/repos/"+REPO)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(d && typeof d.stargazers_count === "number"){
+        document.getElementById("starCount").textContent = d.stargazers_count.toLocaleString();
+      } else {
+        document.getElementById("starWrap").style.display = "none";
+      }
+    })
+    .catch(function(){ document.getElementById("starWrap").style.display = "none"; });
+
+  /* ---- latest release from GitHub ---- */
+  function fmtBytes(b){
+    if(!b) return "";
+    var u=["B","KB","MB","GB"], i=0, v=b;
+    while(v>=1024 && i<u.length-1){ v/=1024; i++; }
+    return (v>=10?Math.round(v):v.toFixed(1))+" "+u[i];
+  }
+  function fmtDate(iso){
+    try{ return new Date(iso).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }
+    catch(e){ return ""; }
+  }
+  function applyFallback(){
+    document.getElementById("dlTopText").textContent = "Download for Android";
+    document.getElementById("dlMainText").textContent = "Download for Android";
+    document.getElementById("dlMeta").textContent = "Grab the latest APK from GitHub releases.";
+    document.getElementById("reqVer").textContent = "Latest";
+    document.getElementById("reqSize").textContent = "APK";
+  }
+  fetch("https://api.github.com/repos/"+REPO+"/releases/latest")
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rel){
+      if(!rel){ applyFallback(); return; }
+      var apk = (rel.assets||[]).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+      var url = apk ? apk.browser_download_url : "https://github.com/"+REPO+"/releases/latest";
+      document.getElementById("dlTop").href = url;
+      document.getElementById("dlMain").href = url;
+      document.getElementById("dlTopText").textContent = "Download for Android";
+      document.getElementById("dlMainText").textContent = "Download for Android";
+      var hv = document.getElementById("heroVer");
+      if(hv && rel.tag_name) hv.textContent = "· "+rel.tag_name;
+      var meta = "Version "+(rel.tag_name||"latest");
+      if(apk) meta += " · "+fmtBytes(apk.size);
+      if(rel.published_at) meta += " · Released "+fmtDate(rel.published_at);
+      document.getElementById("dlMeta").textContent = meta;
+      document.getElementById("reqVer").textContent = rel.tag_name || "Latest";
+      document.getElementById("reqSize").textContent = apk ? fmtBytes(apk.size) : "APK";
+    })
+    .catch(applyFallback);
+})();
+</script>
+</body>
+</html>
