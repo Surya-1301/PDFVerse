@@ -124,6 +124,8 @@ Every tool has its own dedicated page with step-by-step instructions, FAQs, and 
 ### PDF Editor
 
 ![PDF Editor](public/screenshots/pdf-editor.png)
+---
+![PDF Editor](public/screenshots/pdf--editor.png)
 
 ---
 
