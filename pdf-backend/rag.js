@@ -970,7 +970,310 @@ async function answerFromDocument({
   };
 }
 
+async function generateWithFallback(prompt, options = {}) {
+  const maxOutputTokens = Number(options.maxOutputTokens) || 2048;
+  const timeoutMs = Number(options.timeoutMs) || GENERATION_TIMEOUT_MS;
+  const responseMimeType = options.responseMimeType || undefined;
+  const temperature =
+    typeof options.temperature === "number" ? options.temperature : undefined;
+
+  let payload;
+  let lastError;
+
+  const generationConfig = { maxOutputTokens };
+  if (responseMimeType) generationConfig.responseMimeType = responseMimeType;
+  if (temperature !== undefined) generationConfig.temperature = temperature;
+
+  for (let i = 0; i < RAG_FALLBACK_MODELS.length; i++) {
+    const model = RAG_FALLBACK_MODELS[i];
+    try {
+      payload = await geminiRequest(
+        `models/${model}:generateContent`,
+        {
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: prompt }],
+            },
+          ],
+          generationConfig,
+        },
+        timeoutMs,
+      );
+      lastError = null;
+      return {
+        text: extractGeneratedText(payload),
+        modelUsed: model,
+        payload,
+      };
+    } catch (err) {
+      lastError = err;
+      const status = Number(err?.status || 0);
+      const msg = String(err?.message || "").toLowerCase();
+      const retryable =
+        status === 503 ||
+        status === 429 ||
+        status === 404 ||
+        msg.includes("high demand") ||
+        msg.includes("unavailable") ||
+        msg.includes("overloaded");
+
+      if (!retryable || i === RAG_FALLBACK_MODELS.length - 1) {
+        throw err;
+      }
+
+      console.warn(
+        `[AI] Model ${model} failed (${status || msg}); falling back to ${RAG_FALLBACK_MODELS[i + 1]}`,
+      );
+    }
+  }
+
+  throw lastError || new Error("Gemini request failed.");
+}
+
+function parseJsonResponse(rawText) {
+  const cleaned = String(rawText || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+async function summarizeText({
+  text,
+  mode = "summary",
+  filename = "",
+  language = "",
+}) {
+  const clipped = normalizeWhitespace(text).slice(0, 120000);
+  if (!clipped) {
+    throw new Error("No readable text found in the PDF to summarize.");
+  }
+
+  const langHint = language && language.toLowerCase() !== "auto"
+    ? `Write the entire output in ${language}.`
+    : "Write the output in the same language as the document.";
+
+  if (mode === "flashcards") {
+    const prompt = [
+      "You are PDFVerse's study assistant.",
+      "Create 8 to 14 high-value study flashcards strictly from the document text below.",
+      "Do not invent facts outside the document.",
+      langHint,
+      'Return ONLY valid JSON matching this exact schema: { "deckTitle": "string", "flashcards": [ { "question": "string", "answer": "string", "topic": "string" } ] }',
+      filename ? `DOCUMENT FILENAME: ${filename}` : "",
+      `DOCUMENT TEXT:\n${clipped}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    const res = await generateWithFallback(prompt, {
+      maxOutputTokens: 3072,
+      temperature: 0.3,
+      responseMimeType: "application/json",
+    });
+
+    let parsed;
+    try {
+      parsed = parseJsonResponse(res.text);
+    } catch {
+      parsed = { deckTitle: filename || "Study Flashcards", flashcards: [] };
+    }
+
+    const flashcards = Array.isArray(parsed?.flashcards)
+      ? parsed.flashcards
+          .filter((c) => c && c.question && c.answer)
+          .map((c) => ({
+            question: String(c.question).trim(),
+            answer: String(c.answer).trim(),
+            topic: String(c.topic || "Key Concept").trim(),
+          }))
+      : [];
+
+    return {
+      mode,
+      deckTitle: String(parsed?.deckTitle || filename || "Study Flashcards").trim(),
+      flashcards,
+      modelUsed: res.modelUsed,
+    };
+  }
+
+  if (mode === "actions") {
+    const prompt = [
+      "You are PDFVerse's productivity assistant.",
+      "Extract actionable items, tasks, deadlines, decisions, and next steps strictly from the document below.",
+      "Do not invent items that are not supported by the text.",
+      langHint,
+      "Format cleanly in Markdown with these sections (omit a section only if nothing applies):",
+      "## Executive Summary (2-3 sentences)",
+      "## Action Items (bullet list; include owner/deadline if mentioned)",
+      "## Key Decisions",
+      "## Important Dates & Deadlines",
+      "## Open Questions / Risks",
+      filename ? `DOCUMENT FILENAME: ${filename}` : "",
+      `DOCUMENT TEXT:\n${clipped}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    const res = await generateWithFallback(prompt, {
+      maxOutputTokens: 2048,
+      temperature: 0.2,
+    });
+
+    return {
+      mode,
+      markdown: res.text,
+      modelUsed: res.modelUsed,
+    };
+  }
+
+  const prompt = [
+    "You are PDFVerse's document summarizer.",
+    "Summarize the document strictly from the text below without inventing facts.",
+    langHint,
+    "Format cleanly in Markdown with these sections:",
+    "## TL;DR (2-3 concise sentences)",
+    "## Key Takeaways (5-10 crisp bullet points)",
+    "## Main Topics Covered (brief grouped bullets)",
+    "## Notable Numbers, Dates & Names (if present)",
+    filename ? `DOCUMENT FILENAME: ${filename}` : "",
+    `DOCUMENT TEXT:\n${clipped}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const res = await generateWithFallback(prompt, {
+    maxOutputTokens: 2048,
+    temperature: 0.25,
+  });
+
+  return {
+    mode: "summary",
+    markdown: res.text,
+    modelUsed: res.modelUsed,
+  };
+}
+
+async function translateText({
+  text,
+  targetLanguage = "English",
+  sourceLanguage = "Auto-detect",
+}) {
+  const cleaned = String(text || "").replace(/\u0000/g, "").trim();
+  if (!cleaned) {
+    return {
+      translatedText: "",
+      targetLanguage,
+      sourceLanguage,
+      modelUsed: RAG_MODEL,
+    };
+  }
+
+  const clipped = cleaned.slice(0, 30000);
+  const srcHint =
+    sourceLanguage && sourceLanguage.toLowerCase() !== "auto-detect" && sourceLanguage.toLowerCase() !== "auto"
+      ? `from ${sourceLanguage} `
+      : "";
+
+  const prompt = [
+    `Translate the following document text ${srcHint}into ${targetLanguage}.`,
+    "Rules:",
+    "- Preserve paragraph breaks, line breaks, headings, bullet points, numbering, URLs, emails, and exact numbers/currencies.",
+    "- Keep proper nouns and technical terms accurate.",
+    "- Output ONLY the translated text. Do not add introductions, explanations, notes, or markdown code fences.",
+    `TEXT:\n${clipped}`,
+  ].join("\n");
+
+  const res = await generateWithFallback(prompt, {
+    maxOutputTokens: 4096,
+    temperature: 0.15,
+  });
+
+  return {
+    translatedText: String(res.text || "").trim(),
+    targetLanguage,
+    sourceLanguage,
+    modelUsed: res.modelUsed,
+  };
+}
+
+function sanitizeFilenameSlug(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\.pdf$/i, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+async function extractDocumentMetadata({ text, filename = "" }) {
+  const clipped = normalizeWhitespace(text).slice(0, 40000);
+  if (!clipped) {
+    throw new Error("No readable text found in the PDF to analyze.");
+  }
+
+  const prompt = [
+    "You are PDFVerse's document metadata & smart naming assistant.",
+    "Analyze the document text and extract accurate metadata plus a clean, descriptive filename.",
+    "Do not fabricate facts. If an author or date is not present, return an empty string.",
+    "Return ONLY valid JSON with this exact schema:",
+    JSON.stringify({
+      suggestedFilename: "short-kebab-case-filename-without-extension",
+      title: "Clean human-readable document title",
+      author: "Author or organization name if stated, else empty string",
+      subject: "One concise sentence describing the subject",
+      keywords: ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5"],
+      documentType: "Invoice | Contract | Resume | Report | Research Paper | Presentation | Form | Manual | Letter | Receipt | Other",
+      language: "Primary language name (e.g. English)",
+      date: "YYYY-MM-DD or readable date found in document, else empty string",
+      oneLineSummary: "One clear sentence summarizing the document",
+    }),
+    filename ? `CURRENT FILENAME: ${filename}` : "",
+    `DOCUMENT TEXT:\n${clipped}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const res = await generateWithFallback(prompt, {
+    maxOutputTokens: 1024,
+    temperature: 0.2,
+    responseMimeType: "application/json",
+  });
+
+  const parsed = parseJsonResponse(res.text);
+  const suggestedFilename =
+    sanitizeFilenameSlug(parsed?.suggestedFilename) ||
+    sanitizeFilenameSlug(parsed?.title) ||
+    sanitizeFilenameSlug(filename) ||
+    "document";
+
+  const keywords = Array.isArray(parsed?.keywords)
+    ? parsed.keywords
+        .map((k) => String(k || "").trim())
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
+
+  return {
+    suggestedFilename,
+    title: String(parsed?.title || "").trim(),
+    author: String(parsed?.author || "").trim(),
+    subject: String(parsed?.subject || "").trim(),
+    keywords,
+    documentType: String(parsed?.documentType || "Document").trim(),
+    language: String(parsed?.language || "").trim(),
+    date: String(parsed?.date || "").trim(),
+    oneLineSummary: String(parsed?.oneLineSummary || "").trim(),
+    modelUsed: res.modelUsed,
+  };
+}
+
 module.exports = {
   indexDocument,
   answerFromDocument,
+  summarizeText,
+  translateText,
+  extractDocumentMetadata,
 };

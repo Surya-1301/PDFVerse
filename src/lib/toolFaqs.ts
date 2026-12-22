@@ -344,6 +344,70 @@ export const toolFaqs: Record<string, FaqItem[]> = {
     },
   ],
 
+  "summarize-pdf": [
+    {
+      question: "What output modes does Summarize PDF support?",
+      answer:
+        "Choose between Key Takeaways (TL;DR + bullet points), Action Items (tasks, owners, deadlines, and decisions), or interactive Study Flashcards you can flip through and export.",
+    },
+    {
+      question: "Does it work on scanned PDFs?",
+      answer:
+        "Run OCR PDF first if your document is a scan or photo without selectable text, then drop the searchable PDF here.",
+    },
+    {
+      question: "Can I summarize in another language?",
+      answer:
+        "Yes. Leave output language on 'Same as document' or pick a specific language from the dropdown.",
+    },
+    {
+      question: "Can I copy or save the summary?",
+      answer:
+        "Yes. Copy the output to your clipboard or download it as a clean Markdown (.md) file.",
+    },
+  ],
+
+  "translate-pdf": [
+    {
+      question: "How does Translate PDF work?",
+      answer:
+        "It extracts text page by page in your browser, translates each page using AI while preserving line breaks, headings, and numbers, and displays a side-by-side preview.",
+    },
+    {
+      question: "Can I download the translation as a PDF?",
+      answer:
+        "Yes. Export either a formatted translated PDF (using original page dimensions and bundled Unicode fonts for scripts like Devanagari) or a plain .txt file.",
+    },
+    {
+      question: "How many pages can I translate at once?",
+      answer:
+        "For fast and reliable results, up to 30 pages are translated per run.",
+    },
+    {
+      question: "Which languages are supported?",
+      answer:
+        "Auto-detect plus 19 languages including English, Hindi, Spanish, French, German, Portuguese, Japanese, Korean, Chinese, Arabic, Marathi, Bengali, Tamil, and Telugu.",
+    },
+  ],
+
+  "smart-rename-pdf": [
+    {
+      question: "What does Smart Rename PDF do?",
+      answer:
+        "It reads your PDF's opening pages, uses AI to suggest a clean descriptive filename, and extracts Title, Author, Subject, Keywords, Document Type, Language, and Date.",
+    },
+    {
+      question: "Can I edit the suggestions before saving?",
+      answer:
+        "Yes. Every field (filename, title, author, subject, and keywords) is editable before you apply it.",
+    },
+    {
+      question: "Does it modify the original PDF pages?",
+      answer:
+        "No. It only updates the embedded PDF metadata dictionary and downloads the renamed copy — your page content, images, and layout stay untouched.",
+    },
+  ],
+
   watermark: [
     {
       question: "How do I add a watermark to a PDF?",

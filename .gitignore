@@ -29,6 +29,8 @@ data/*.json
 *.jpeg
 *.webp
 *.gif
+*.jks
+*.keystore
 
 !public/logo.png
 !public/resources/**

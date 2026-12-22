@@ -17,6 +17,9 @@ import {
 
 import { ToolRunner } from "@/components/tools/ToolRunner";
 import { ChatWithPdf } from "@/components/tools/ChatWithPdf";
+import { SummarizePdf } from "@/components/tools/SummarizePdf";
+import { TranslatePdf } from "@/components/tools/TranslatePdf";
+import { SmartRenamePdf } from "@/components/tools/SmartRenamePdf";
 import { ComparePdf } from "@/components/tools/ComparePdf";
 import { ToolFAQ } from "@/components/tools/ToolFAQ";
 import { HowToUse } from "@/components/site/HowToUse";
@@ -238,6 +241,15 @@ function PdfToolPage() {
   const isChatWithPdf =
     slug === "chat-with-pdf";
 
+  const isSummarize =
+    slug === "summarize-pdf";
+
+  const isTranslate =
+    slug === "translate-pdf";
+
+  const isSmartRename =
+    slug === "smart-rename-pdf";
+
   const isCompare =
     slug === "compare";
 
@@ -351,6 +363,24 @@ function PdfToolPage() {
           ======================================================== */}
           {isChatWithPdf ? (
             <ChatWithPdf />
+
+          /* =======================================================
+             SUMMARIZE PDF
+          ======================================================== */
+          ) : isSummarize ? (
+            <SummarizePdf />
+
+          /* =======================================================
+             TRANSLATE PDF
+          ======================================================== */
+          ) : isTranslate ? (
+            <TranslatePdf />
+
+          /* =======================================================
+             SMART RENAME & METADATA
+          ======================================================== */
+          ) : isSmartRename ? (
+            <SmartRenamePdf />
 
           /* =======================================================
              COMPARE PDF

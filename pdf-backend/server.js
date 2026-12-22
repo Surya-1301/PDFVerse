@@ -9,7 +9,13 @@ const os = require("os");
 const { execFile } = require("child_process");
 const crypto = require("crypto");
 
-const { indexDocument, answerFromDocument } = require("./rag");
+const {
+  indexDocument,
+  answerFromDocument,
+  summarizeText,
+  translateText,
+  extractDocumentMetadata,
+} = require("./rag");
 const { installLogHook, startTelegramBot } = require("./telegramBot");
 
 installLogHook();
@@ -3831,6 +3837,138 @@ app.post(
     }
   },
 );
+
+/**
+ * POST /api/chat-pdf/summarize
+ * Modes: "summary" | "actions" | "flashcards"
+ */
+app.post("/api/chat-pdf/summarize", async (req, res) => {
+  try {
+    const geminiKey = String(process.env.GEMINI_API_KEY || "").trim();
+    if (!geminiKey) {
+      return res.status(500).json({
+        success: false,
+        error: "GEMINI_API_KEY is not configured on the server.",
+      });
+    }
+
+    const body = req.body || {};
+    const text = String(body.text || "").trim();
+    const mode = ["summary", "actions", "flashcards"].includes(body.mode)
+      ? body.mode
+      : "summary";
+    const filename = String(body.filename || "").trim().slice(0, 200);
+    const language = String(body.language || "").trim().slice(0, 60);
+
+    if (!text) {
+      return res.status(400).json({
+        success: false,
+        error: "Document text is required.",
+      });
+    }
+
+    const result = await summarizeText({ text, mode, filename, language });
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    console.error("[AI Summarize] Error:", error);
+    const providerStatus = Number(error?.status);
+    const status =
+      providerStatus >= 400 && providerStatus < 600 ? providerStatus : 500;
+    return res.status(status).json({
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to summarize the PDF.",
+    });
+  }
+});
+
+/**
+ * POST /api/chat-pdf/translate
+ */
+app.post("/api/chat-pdf/translate", async (req, res) => {
+  try {
+    const geminiKey = String(process.env.GEMINI_API_KEY || "").trim();
+    if (!geminiKey) {
+      return res.status(500).json({
+        success: false,
+        error: "GEMINI_API_KEY is not configured on the server.",
+      });
+    }
+
+    const body = req.body || {};
+    const text = String(body.text || "");
+    const targetLanguage =
+      String(body.targetLanguage || "English").trim().slice(0, 60) || "English";
+    const sourceLanguage =
+      String(body.sourceLanguage || "Auto-detect").trim().slice(0, 60) ||
+      "Auto-detect";
+
+    if (!text.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "Text to translate is required.",
+      });
+    }
+
+    const result = await translateText({
+      text,
+      targetLanguage,
+      sourceLanguage,
+    });
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    console.error("[AI Translate] Error:", error);
+    const providerStatus = Number(error?.status);
+    const status =
+      providerStatus >= 400 && providerStatus < 600 ? providerStatus : 500;
+    return res.status(status).json({
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to translate the PDF.",
+    });
+  }
+});
+
+/**
+ * POST /api/chat-pdf/metadata
+ */
+app.post("/api/chat-pdf/metadata", async (req, res) => {
+  try {
+    const geminiKey = String(process.env.GEMINI_API_KEY || "").trim();
+    if (!geminiKey) {
+      return res.status(500).json({
+        success: false,
+        error: "GEMINI_API_KEY is not configured on the server.",
+      });
+    }
+
+    const body = req.body || {};
+    const text = String(body.text || "").trim();
+    const filename = String(body.filename || "").trim().slice(0, 200);
+
+    if (!text) {
+      return res.status(400).json({
+        success: false,
+        error: "Document text is required.",
+      });
+    }
+
+    const result = await extractDocumentMetadata({ text, filename });
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    console.error("[AI Metadata] Error:", error);
+    const providerStatus = Number(error?.status);
+    const status =
+      providerStatus >= 400 && providerStatus < 600 ? providerStatus : 500;
+    return res.status(status).json({
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to extract PDF metadata.",
+    });
+  }
+});
 
 /* =========================================================
    OFFICE → PDF
