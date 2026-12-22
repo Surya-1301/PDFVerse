@@ -30,7 +30,7 @@ jobs:
             cd ${{ secrets.DEPLOY_PATH || '~/PDFVerse' }}
             git pull origin main
             cd pdf-backend
-            sudo DOCKER_BUILDKIT=1 docker build -t pdfverse-api .
+            sudo docker build -t pdfverse-api .
             sudo docker stop pdfverse-api || true
             sudo docker rm pdfverse-api || true
             sudo docker run -d \
