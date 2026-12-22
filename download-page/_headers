@@ -3,7 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
 
 /icon.png
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=300, must-revalidate
 
 /qr.min.js
   Cache-Control: public, max-age=86400
