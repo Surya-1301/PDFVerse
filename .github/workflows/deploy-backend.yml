@@ -39,4 +39,3 @@ jobs:
               -p 127.0.0.1:4000:4000 \
               --env-file .env \
               pdfverse-api
-            sudo docker image prune -f || true
