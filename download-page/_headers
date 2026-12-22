@@ -4,3 +4,6 @@
 
 /icon.png
   Cache-Control: public, max-age=86400
+
+/qr.min.js
+  Cache-Control: public, max-age=86400
