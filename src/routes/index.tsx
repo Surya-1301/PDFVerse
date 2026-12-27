@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Merge, split, compress, sign, protect, convert, organize and repair PDF files in one clean workspace. Free, fast and browser based.",
+          "Merge, split, compress, sign, protect, convert, organize and repair PDF files.",
       },
       {
         property: "og:title",
@@ -186,8 +186,7 @@ function Home() {
             className="mx-auto mt-6 max-w-3xl text-lg leading-8 sm:text-xl sm:leading-9"
             style={{ color: "var(--text-2)" }}
           >
-            Merge, split, compress, sign, protect, convert,
-            organize, and repair PDF files in one clean workspace.
+         
           </p>
         </div>
 
