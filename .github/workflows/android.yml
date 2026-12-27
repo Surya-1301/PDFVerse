@@ -96,7 +96,7 @@ jobs:
             ./gradlew assembleDebug
           fi
 
-      - name: Rename APK and generate SHA-256
+      - name: Rename APK
         run: |
           APK_OUT="Pdfverse-v${PDFVERSE_VERSION_NAME}.apk"
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
@@ -104,30 +104,24 @@ jobs:
           else
             cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_OUT"
           fi
-          sha256sum "$APK_OUT" > "${APK_OUT}.sha256"
-          cat "${APK_OUT}.sha256"
+          echo "Built $APK_OUT"
 
-      - name: Upload APK and checksum artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: pdfverse-apk
-          path: |
-            Pdfverse-v*.apk
-            Pdfverse-v*.apk.sha256
+          path: Pdfverse-v*.apk
 
-      - name: Delete existing APK assets if present
+      - name: Delete existing APK asset if present
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK_OUT="Pdfverse-v${PDFVERSE_VERSION_NAME}.apk"
           gh release delete-asset "${{ github.ref_name }}" "$APK_OUT" --yes || true
-          gh release delete-asset "${{ github.ref_name }}" "${APK_OUT}.sha256" --yes || true
 
-      - name: Attach APK and checksum to release
+      - name: Attach APK to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            Pdfverse-v*.apk
-            Pdfverse-v*.apk.sha256
+          files: Pdfverse-v*.apk
