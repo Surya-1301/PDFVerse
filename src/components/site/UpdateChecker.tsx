@@ -1,40 +1,13 @@
 import { useEffect, useState } from "react";
-import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Download, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { isNative, openExternal } from "@/lib/native";
+import { PDFVerseUpdater } from "@/lib/nativePlugins";
 
 const REPO = "Surya-1301/PDFVerse";
 const GITHUB_LATEST_RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const DISMISSED_KEY = "pv-update-dismissed-tag";
-
-type PDFVerseUpdaterPlugin = {
-  getInstallInfo(): Promise<{
-    versionName: string;
-    versionCode: number;
-    lastUpdateTime: number;
-  }>;
-  downloadAndInstallApk(options: {
-    url: string;
-    sha256?: string;
-    sha256Url?: string;
-  }): Promise<{
-    needsPermission?: boolean;
-    started?: boolean;
-    verified?: boolean;
-  }>;
-  addListener(
-    eventName: "downloadProgress",
-    listenerFunc: (data: {
-      progress: number;
-      downloadedBytes: number;
-      totalBytes: number;
-    }) => void,
-  ): Promise<PluginListenerHandle>;
-};
-
-const PDFVerseUpdater =
-  registerPlugin<PDFVerseUpdaterPlugin>("PDFVerseUpdater");
 
 type ReleaseInfo = {
   tag: string;

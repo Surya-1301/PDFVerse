@@ -1,28 +1,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { App } from "@capacitor/app";
-import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { FileText, Image as ImageIcon, Layers, PenLine, X } from "lucide-react";
 import { isNative } from "@/lib/native";
 import { storePdfForEditor } from "@/lib/pdfEditorLaunch";
-
-type SharedFileMeta = {
-  name: string;
-  size: number;
-  mimeType: string;
-  path: string;
-};
-
-type PDFVerseShareTargetPlugin = {
-  consumePendingFiles(): Promise<{ files: SharedFileMeta[] }>;
-  readFileBase64(options: { path: string }): Promise<{ base64: string; size: number }>;
-  addListener(
-    eventName: "shareTargetReceived",
-    listenerFunc: (data: { count: number }) => void,
-  ): Promise<PluginListenerHandle>;
-};
-
-const ShareTarget = registerPlugin<PDFVerseShareTargetPlugin>("PDFVerseShareTarget");
+import {
+  PDFVerseShareTarget as ShareTarget,
+  type SharedFileMeta,
+} from "@/lib/nativePlugins";
 
 function base64ToFile(base64: string, name: string, mimeType: string): File {
   const binary = atob(base64);
