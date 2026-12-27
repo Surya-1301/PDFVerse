@@ -1,20 +1,18 @@
 import { useEffect, useState } from "react";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { App } from "@capacitor/app";
-import { Download, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { Download, RefreshCw, X } from "lucide-react";
 import { isNative, openExternal } from "@/lib/native";
 import { PDFVerseUpdater } from "@/lib/nativePlugins";
 
 const REPO = "Surya-1301/PDFVerse";
 const GITHUB_LATEST_RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
-const DISMISSED_KEY = "pv-update-dismissed-tag";
 
 type ReleaseInfo = {
   tag: string;
   version: string;
   currentVersion: string;
   apkUrl: string;
-  sha256Url?: string;
   apkName: string;
   apkSize: number;
   updatedAt: string;
@@ -105,8 +103,6 @@ export function UpdateChecker() {
         const data = (await res.json()) as {
           tag_name?: string;
           body?: string;
-          draft?: boolean;
-          prerelease?: boolean;
           assets?: Array<{
             name?: string;
             size?: number;
@@ -115,28 +111,15 @@ export function UpdateChecker() {
           }>;
         };
 
-        if (!data || data.draft || data.prerelease) return;
-
         const tag = (data.tag_name || "").trim();
         if (!tag) return;
 
-        const assets = data.assets || [];
-        const apkAsset = assets.find(
+        const apkAsset = (data.assets || []).find(
           (a) =>
             a.name?.toLowerCase().endsWith(".apk") &&
             Boolean(a.browser_download_url),
         );
         if (!apkAsset?.browser_download_url || cancelled) return;
-
-        const shaAsset = assets.find(
-          (a) =>
-            a.name?.toLowerCase() === `${(apkAsset.name || "").toLowerCase()}.sha256` &&
-            Boolean(a.browser_download_url),
-        ) || assets.find(
-          (a) =>
-            a.name?.toLowerCase().endsWith(".sha256") &&
-            Boolean(a.browser_download_url),
-        );
 
         const cmp = compareVersions(tag, currentVersion);
         const assetUpdatedAt = (apkAsset.updated_at || "").trim();
@@ -151,19 +134,11 @@ export function UpdateChecker() {
           return;
         }
 
-        const dismissKey = `${tag}@${assetUpdatedAt || "initial"}`;
-        try {
-          if (localStorage.getItem(DISMISSED_KEY) === dismissKey) return;
-        } catch {
-          // Ignore storage errors.
-        }
-
         setRelease({
           tag,
           version: tag.replace(/^v/i, ""),
           currentVersion: currentVersion.replace(/^v/i, ""),
           apkUrl: apkAsset.browser_download_url,
-          sha256Url: shaAsset?.browser_download_url,
           apkName: apkAsset.name || `Pdfverse-${tag}.apk`,
           apkSize: apkAsset.size || 0,
           updatedAt: assetUpdatedAt,
@@ -195,14 +170,6 @@ export function UpdateChecker() {
   });
 
   function handleDismiss() {
-    if (release) {
-      const dismissKey = `${release.tag}@${release.updatedAt || "initial"}`;
-      try {
-        localStorage.setItem(DISMISSED_KEY, dismissKey);
-      } catch {
-        // Ignore storage errors.
-      }
-    }
     setDismissed(true);
   }
 
@@ -224,7 +191,6 @@ export function UpdateChecker() {
 
       const res = await PDFVerseUpdater.downloadAndInstallApk({
         url: release.apkUrl,
-        sha256Url: release.sha256Url,
       });
 
       if (res?.needsPermission) {
@@ -233,11 +199,7 @@ export function UpdateChecker() {
         );
         setProgress(null);
       } else if (res?.started) {
-        setStatusNote(
-          res.verified
-            ? "Checksum verified. Installer opened — tap Install to update."
-            : "Installer opened. Tap Install to complete the update.",
-        );
+        setStatusNote("Installer opened. Tap Install to complete the update.");
         setProgress(100);
       }
     } catch (err) {
@@ -311,13 +273,6 @@ export function UpdateChecker() {
             <X className="h-4 w-4" />
           </button>
         </div>
-
-        {release.sha256Url ? (
-          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            SHA-256 verification enabled
-          </div>
-        ) : null}
 
         {release.notes ? (
           <div
