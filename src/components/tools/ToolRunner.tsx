@@ -1158,17 +1158,61 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
     }
   };
 
+  const [progressMsg, setProgressMsg] = useState("");
+  const [progressPct, setProgressPct] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const cancelRun = () => {
+    abortRef.current?.abort();
+  };
+
+  const inferProgressPercent = (msg: string): number | null => {
+    const ratio = msg.match(/(\d+)\s+of\s+(\d+)/i);
+    if (ratio) {
+      const cur = Number.parseInt(ratio[1]!, 10);
+      const total = Number.parseInt(ratio[2]!, 10);
+      if (Number.isFinite(cur) && Number.isFinite(total) && total > 0) {
+        return Math.max(0, Math.min(99, Math.round((cur / total) * 100)));
+      }
+    }
+    const pct = msg.match(/(\d{1,3})\s*%/);
+    if (pct) {
+      const n = Number.parseInt(pct[1]!, 10);
+      if (Number.isFinite(n)) return Math.max(0, Math.min(100, n));
+    }
+    return null;
+  };
+
   const run = async () => {
     clearResults();
+    setError("");
+    setProgressMsg("Starting…");
+    setProgressPct(null);
+    const controller = new AbortController();
+    abortRef.current = controller;
     setBusy(true);
     try {
       const out = await impl.run({
         files,
         values,
         extraFiles,
-        progress: () => {},
+        signal: controller.signal,
+        progress: (msg: string) => {
+          setProgressMsg(msg);
+          const inferred = inferProgressPercent(msg);
+          if (inferred !== null) setProgressPct(inferred);
+        },
+        progressPercent: (pct: number) => {
+          setProgressPct(Math.max(0, Math.min(100, Math.round(pct))));
+        },
       });
 
+      if (controller.signal.aborted) {
+        setError("Processing cancelled.");
+        return;
+      }
+
+      setProgressPct(100);
       const processed = out.map((file) => ({
         ...file,
         url: URL.createObjectURL(file.blob),
@@ -1176,11 +1220,18 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
 
       setResults(processed);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong processing that file.",
-      );
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Processing cancelled.");
+      } else {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong processing that file.",
+        );
+      }
     } finally {
+      abortRef.current = null;
       setBusy(false);
+      setProgressMsg("");
+      setProgressPct(null);
     }
   };
 
@@ -1640,6 +1691,41 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
           </div>
         ) : null}
 
+        {busy ? (
+          <div
+            className="mt-5 rounded-2xl border p-3.5"
+            style={{
+              borderColor: "var(--glass-border)",
+              background: "color-mix(in srgb, var(--text-1) 4%, transparent)",
+            }}
+          >
+            <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+              <span className="truncate font-medium" style={{ color: "var(--text-1)" }}>
+                {progressMsg || "Processing…"}
+              </span>
+              {progressPct !== null ? (
+                <span className="shrink-0 font-semibold tabular-nums" style={{ color: "var(--accent)" }}>
+                  {progressPct}%
+                </span>
+              ) : null}
+            </div>
+            <div
+              className="h-2 w-full overflow-hidden rounded-full"
+              style={{ background: "color-mix(in srgb, var(--text-1) 12%, transparent)" }}
+            >
+              <div
+                className={`h-full rounded-full transition-all duration-200 ${
+                  progressPct === null ? "w-1/3 animate-pulse" : ""
+                }`}
+                style={{
+                  width: progressPct === null ? undefined : `${progressPct}%`,
+                  background: "var(--accent)",
+                }}
+              />
+            </div>
+          </div>
+        ) : null}
+
         <div className="mt-auto flex flex-wrap gap-3 pt-6">
           <button
             type="button"
@@ -1654,6 +1740,17 @@ export function ToolRunner({ slug, title, description, icon }: ToolRunnerProps) 
             )}
             {busy ? "Processing..." : impl.actionLabel ?? `Run ${title}`}
           </button>
+
+          {busy ? (
+            <button
+              type="button"
+              onClick={cancelRun}
+              className="apple-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold"
+              style={{ color: "var(--destructive)" }}
+            >
+              Cancel
+            </button>
+          ) : null}
 
           <button
             type="button"

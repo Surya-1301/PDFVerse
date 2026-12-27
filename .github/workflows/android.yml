@@ -115,6 +115,15 @@ jobs:
             Pdfverse-v*.apk
             Pdfverse-v*.apk.sha256
 
+      - name: Delete existing APK assets if present
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_OUT="Pdfverse-v${PDFVERSE_VERSION_NAME}.apk"
+          gh release delete-asset "${{ github.ref_name }}" "$APK_OUT" --yes || true
+          gh release delete-asset "${{ github.ref_name }}" "${APK_OUT}.sha256" --yes || true
+
       - name: Attach APK and checksum to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2

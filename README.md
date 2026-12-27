@@ -43,7 +43,11 @@ PDFVerse is also available as a native Android app — all 46 tools wrapped with
 
 - Free forever, no account needed
 - Most tools work fully offline on your device
-- Built-in update checker notifies you when a new APK release is available
+- **In-app APK updater** (`PDFVerseUpdater`): checks GitHub releases (including same-version rebuilt assets), verifies the `.sha256` checksum, shows download progress, and launches the Android installer in-app
+- **OS Share Target & "Open with PDFVerse"** (`PDFVerseShareTarget`): share or open PDFs and images straight from Files, WhatsApp, or Gallery into the editor or tools
+- **Deep links**: `https://pdfverse.site/...` App Links and `pdfverse://` URLs open directly inside the app
+- **Native download notifications**: background blob saving with quick **Open** and **Delete** (trash) actions (`DownloadActionReceiver`)
+- **Hardware back button handling**: dismisses open modals/search cleanly and prompts before leaving the PDF Editor with unsaved edits
 - Every release ships as `Pdfverse-v<version>.apk` with a matching `.sha256` checksum
 - Signed release APK builds supported via GitHub Secrets (`ANDROID_KEYSTORE_*`)
 - New releases are published on the [GitHub releases page](https://github.com/Surya-1301/PDFVerse/releases) — the download page always points to the latest APK
@@ -131,7 +135,7 @@ Every tool has its own dedicated page with step-by-step instructions, FAQs, and 
 
 ## How It Works
 
-**Browser-first architecture.** The vast majority of tools run 100% client-side with `pdf-lib`, `pdfjs-dist`, and `tesseract.js` — files never leave your device.
+**Browser-first architecture.** The vast majority of tools run 100% client-side with `pdf-lib`, `pdfjs-dist`, and `tesseract.js` — files never leave your device. Heavy operations use dedicated Web Workers (`pdf.worker.ts` for off-thread `pdf-lib` merges, `/pdf.worker.min.mjs` for `pdfjs-dist`, and Tesseract WASM workers for OCR) with live, cancellable progress bars (`AbortController`).
 
 **Server-side conversions & AI.** Heavy Office/HTML conversions and **Chat with PDF (RAG)** run on the PDFVerse API (`pdf-backend/` or same-origin `/api/chat-pdf/*` fallback):
 
@@ -179,23 +183,25 @@ PDFVerse/
 │  │  ├─ blog*.tsx             # Blog index & article routes
 │  │  └─ privacy|terms|contact|report-abuse.tsx
 │  ├─ components/
-│  │  ├─ tools/                # ToolRunner, ToolFAQ, ChatWithPdf, ComparePdf, RelatedTools
+│  │  ├─ tools/                # ToolRunner, ToolFAQ, ChatWithPdf, SummarizePdf, TranslatePdf, SmartRenamePdf, ComparePdf, RelatedTools
 │  │  ├─ editor/               # PdfEditor, SignaturePad
-│  │  ├─ site/                 # Header, Footer, ToolSearchModal, HowToUse, Container
+│  │  ├─ site/                 # Header, Footer, ToolSearchModal, HowToUse, UpdateChecker, NativeAppBridge, Container
 │  │  └─ theme/                # ThemeProvider, ThemeSwitcher
 │  ├─ lib/
-│  │  ├─ pdf/                  # toolkit, textlayer, export, tools, types
-│  │  ├─ pdfTools.ts           # Catalog of all 46 tools
-│  │  ├─ pdfEditorLaunch.ts    # Landing-to-editor file handoff
+│  │  ├─ pdf/                  # toolkit, textlayer, export, tools, types, pdf.worker, workerClient
+│  │  ├─ pdfTools.ts           # Catalog of all PDF tools
+│  │  ├─ pdfEditorLaunch.ts    # Landing-to-editor & share-target file handoff
 │  │  ├─ native.ts             # Capacitor native helpers
 │  │  └─ toolFaqs.ts           # Per-tool FAQ content
 │  ├─ router.tsx / client.tsx / start.ts / server.ts
 │  └─ styles.css               # Apple Fluid UI tokens, Liquid Glass & themes
 ├─ pdf-backend/                # Conversion & RAG API (Node + Python, Docker)
 │  ├─ server.js
+│  ├─ rag.js
+│  ├─ telegramBot.js
 │  ├─ requirements.txt
 │  └─ Dockerfile
-├─ android/                    # Capacitor Android project
+├─ android/                    # Capacitor Android project (AppUpdaterPlugin, ShareTargetPlugin, DownloadActionReceiver)
 ├─ public/                     # sitemap.xml, robots.txt, PWA manifest, pdf.js worker
 ├─ index.html
 ├─ vite.config.ts
@@ -242,7 +248,7 @@ Start the frontend:
 npm run dev
 ```
 
-Open http://localhost:5173
+Open http://localhost:3000
 
 To run the local PDF & RAG backend on port `4000`:
 
@@ -267,57 +273,12 @@ npm start
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start the Vite dev server (`http://localhost:5173`) |
+| `npm run dev` | Start the Vite dev server (`http://localhost:3000`) |
 | `npm run build` | Production build & static prerendering (25 routes) |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run ESLint |
 | `npm run format` | Format with Prettier |
 | `npm run deploy` | Build and deploy to Cloudflare Pages |
-
----
-
-## Deployment
-
-### Frontend — Cloudflare Pages
-
-- **Build command:** `npm run build`
-- **Build output directory:** `dist/client` (see `wrangler.json`)
-- **Environment variable:** `VITE_PDF_API_BASE_URL`
-
-Or deploy via CLI: `npm run deploy` (requires `wrangler` login).
-
-### Backend — Render
-
-- **Service type:** Web Service
-- **Environment:** Docker
-- **Root directory:** `pdf-backend`
-- **Dockerfile path:** `./Dockerfile`
-
-Docker is recommended because the Python PDF tooling needs system-level packages.
-
----
-
-## Backend API Overview
-
-Base URL: `VITE_PDF_API_BASE_URL`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Health check |
-| `POST` | `/api/pdf/office-to-pdf` | Word/Excel/PowerPoint → PDF |
-| `POST` | `/api/pdf/html-to-pdf` | HTML → PDF |
-| `POST` | `/api/pdf-to-word` | PDF → DOCX |
-| `POST` | `/api/pdf-to-excel` | PDF → XLSX (table extraction) |
-| `POST` | `/api/pdf-to-powerpoint` | PDF → PPTX |
-| `POST` | `/api/pdf-to-jpg` | PDF pages → JPG (ZIP for multi-page) |
-| `POST` | `/api/compress` | Server-side PDF compression |
-| `POST` | `/api/pdf/protect` · `/api/pdf/unlock` · `/api/pdf/redact` | Security operations |
-| `POST` | `/api/pdf/compare` | Server-side PDF comparison |
-| `POST` | `/api/pdf/batch/*` | Batch protect / unlock / watermark / header-footer / repair |
-| `GET` | `/api/chat-pdf/status` | RAG configuration & model status |
-| `POST` | `/api/chat-pdf/upload` · `/api/chat-pdf/ask` | Chat with PDF (RAG) |
-
-All `POST` file endpoints accept `multipart/form-data` with a `file` field and return the processed file (or JSON for chat).
 
 ---
 
@@ -327,15 +288,6 @@ All `POST` file endpoints accept `multipart/form-data` with a `file` field and r
 - **Server conversions:** Files are uploaded over HTTPS, processed, and temporary copies are automatically deleted. Uploaded documents are never used for advertising, profiling, or sale.
 - Full details: https://pdfverse.site/privacy
 - Report abuse: https://pdfverse.site/report-abuse
-
----
-
-## SEO
-
-- `public/sitemap.xml` — Submitted to Search Console
-- `public/robots.txt` — Allows all, references sitemap
-- Per-tool pages emit Open Graph / Twitter cards, `WebApplication` + `BreadcrumbList` JSON-LD, and `FAQPage` schema from the on-page FAQs
-- `public/llms.txt` — LLM-friendly site summary
 
 ---
 

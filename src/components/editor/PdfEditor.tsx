@@ -278,12 +278,35 @@ export default function PdfEditor() {
     }
   };
 
-  // pick up a PDF chosen on the landing page
+  // pick up a PDF chosen on the landing page or shared into the Android app
   useEffect(() => {
     const handed = takePdfForEditor();
     if (handed) void loadFile(handed);
+
+    const onShared = () => {
+      const next = takePdfForEditor();
+      if (next) void loadFile(next);
+    };
+    window.addEventListener("pdfverse:open-shared-pdf", onShared);
+    return () => window.removeEventListener("pdfverse:open-shared-pdf", onShared);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // confirm before leaving the editor via Android hardware back with unsaved edits
+  useEffect(() => {
+    const onBack = (e: Event) => {
+      if (meta.length > 0 && docHistory.past.length > 0) {
+        const leave = window.confirm(
+          "You have unsaved edits. Leave the editor and discard changes?",
+        );
+        if (!leave) {
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener("pdfverse:android-back", onBack);
+    return () => window.removeEventListener("pdfverse:android-back", onBack);
+  }, [meta.length, docHistory.past.length]);
 
 
   const pageDisplay = useCallback(

@@ -1,5 +1,6 @@
 import fontkit from "@pdf-lib/fontkit";
 import { assetUrl, isNative } from "../native";
+import { canUsePdfWorker, runPdfWorkerTask } from "./workerClient";
 
 import {
   baseName,
@@ -45,7 +46,19 @@ export type ToolContext = {
   values: ToolValues;
   extraFiles: Record<string, File | null>;
   progress: (message: string) => void;
+  progressPercent?: (percent: number) => void;
+  signal?: AbortSignal;
 };
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) {
+    throw new DOMException("Processing cancelled.", "AbortError");
+  }
+}
+
+function yieldToMain(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
 
 export type ToolImpl = {
   accept: string;
@@ -192,15 +205,24 @@ async function runOcr(ctx: ToolContext): Promise<ToolFile[]> {
   const languageInfo = OCR_LANGUAGES.find((item) => item.value === language) ?? OCR_LANGUAGES[0]!;
 
   ctx.progress("Loading OCR engine…");
+  ctx.progressPercent?.(5);
+  throwIfAborted(ctx.signal);
 
   // Tesseract WASM core + language packs load from CDN over HTTPS — works in
   // the APK whenever there is a connection. First run downloads language
   // data, so we surface a clear offline error for it below.
   const { createWorker } = await import("tesseract.js");
+  let currentPageIndex = 0;
+  let totalPagesForProgress = 1;
   const worker = await createWorker(language, 1, {
     logger: (message: { status?: string; progress?: number }) => {
       if (message.status === "recognizing text" && typeof message.progress === "number") {
-        ctx.progress(`Recognizing text… ${Math.round(message.progress * 100)}%`);
+        const sub = Math.round(message.progress * 100);
+        const overall = Math.round(
+          ((currentPageIndex + message.progress) / Math.max(1, totalPagesForProgress)) * 90 + 8,
+        );
+        ctx.progress(`Recognizing page ${currentPageIndex + 1} of ${totalPagesForProgress}… ${sub}%`);
+        ctx.progressPercent?.(Math.min(98, overall));
       }
     },
   }).catch((err: unknown) => {
@@ -212,8 +234,15 @@ async function runOcr(ctx: ToolContext): Promise<ToolFile[]> {
     throw err;
   });
 
+  const onAbort = () => {
+    void worker.terminate().catch(() => {});
+  };
+  ctx.signal?.addEventListener("abort", onAbort, { once: true });
+
   try {
+    throwIfAborted(ctx.signal);
     const source = await getPdfJsDoc(file);
+    totalPagesForProgress = source.numPages;
     const output = await loadPdf(file);
     const pages = output.getPages();
     const pageTexts: string[] = [];
@@ -230,16 +259,21 @@ async function runOcr(ctx: ToolContext): Promise<ToolFile[]> {
     const font = await output.embedFont(fontBytes, { subset: false });
 
     for (let index = 0; index < source.numPages; index += 1) {
+      throwIfAborted(ctx.signal);
+      currentPageIndex = index;
       const pageNumber = index + 1;
       ctx.progress(`OCR page ${pageNumber} of ${source.numPages}…`);
+      ctx.progressPercent?.(Math.round((index / Math.max(1, source.numPages)) * 90 + 8));
 
       const sourcePage = await source.getPage(pageNumber);
       const canvas = await renderPageToCanvas(sourcePage, renderScale);
+      throwIfAborted(ctx.signal);
       const result = await worker.recognize(
         canvas,
         {},
         { blocks: true },
       );
+      await yieldToMain();
       const data = result.data as {
         text?: string;
         blocks?: Array<{
@@ -350,7 +384,8 @@ async function runOcr(ctx: ToolContext): Promise<ToolFile[]> {
       },
     ];
   } finally {
-    await worker.terminate();
+    ctx.signal?.removeEventListener("abort", onAbort);
+    await worker.terminate().catch(() => {});
   }
 }
 
@@ -657,7 +692,10 @@ async function batch(
   if (ctx.files.length === 0) throw new Error("Please choose at least one file.");
   const out: ToolFile[] = [];
   for (const [index, file] of ctx.files.entries()) {
-    ctx.progress(`Processing ${index + 1} of ${ctx.files.length}: ${file.name}`);
+      ctx.progress(`Processing ${index + 1} of ${ctx.files.length}: ${file.name}`);
+      ctx.progressPercent?.(Math.round((index / Math.max(1, ctx.files.length)) * 95));
+      throwIfAborted(ctx.signal);
+      await yieldToMain();
     out.push(await worker(file));
   }
   if (out.length === 1) return out;
@@ -700,9 +738,13 @@ export const toolImpls: Record<string, ToolImpl> = {
 
         for (const [fileIndex, file] of ctx.files.entries()) {
           ctx.progress(`Processing ${file.name} (${fileIndex + 1} of ${ctx.files.length})…`);
+          throwIfAborted(ctx.signal);
           const src = await getPdfJsDoc(file);
           for (let i = 1; i <= src.numPages; i += 1) {
+            throwIfAborted(ctx.signal);
             ctx.progress(`  Rasterizing page ${i} of ${src.numPages}…`);
+            ctx.progressPercent?.(Math.round(((i - 1) / Math.max(1, src.numPages)) * 90));
+            await yieldToMain();
             const page = await src.getPage(i);
             const canvas = await renderPageToCanvas(page, 2);
             const jpeg = await canvasToJpeg(canvas, 0.92);
@@ -715,8 +757,36 @@ export const toolImpls: Record<string, ToolImpl> = {
           }
         }
       } else {
+        if (canUsePdfWorker()) {
+          ctx.progress("Preparing PDFs for background merge…");
+          const buffers: ArrayBuffer[] = [];
+          for (const [index, file] of ctx.files.entries()) {
+            throwIfAborted(ctx.signal);
+            ctx.progress(`Reading file ${index + 1} of ${ctx.files.length}…`);
+            buffers.push(await file.arrayBuffer());
+          }
+          const mergedBuffer = await runPdfWorkerTask(
+            { type: "merge", buffers },
+            {
+              signal: ctx.signal,
+              onProgress: (message, percent) => {
+                ctx.progress(message);
+                ctx.progressPercent?.(percent);
+              },
+            },
+          );
+          return [
+            {
+              name: "merged.pdf",
+              blob: new Blob([mergedBuffer], { type: "application/pdf" }),
+            },
+          ];
+        }
+
         for (const [index, file] of ctx.files.entries()) {
           ctx.progress(`Merging ${index + 1} of ${ctx.files.length}…`);
+          throwIfAborted(ctx.signal);
+          await yieldToMain();
           const doc = await loadPdf(file);
           const pages = await out.copyPages(doc, doc.getPageIndices());
           pages.forEach((page) => out.addPage(page));
@@ -1303,6 +1373,9 @@ export const toolImpls: Record<string, ToolImpl> = {
       const out = await PDFDocument.create();
       for (let i = 1; i <= src.numPages; i += 1) {
         ctx.progress(`Redacting page ${i} of ${src.numPages}…`);
+        ctx.progressPercent?.(Math.round(((i - 1) / Math.max(1, src.numPages)) * 90));
+        throwIfAborted(ctx.signal);
+        await yieldToMain();
         const page = await src.getPage(i);
         const scale = 2;
         const canvas = await renderPageToCanvas(page, scale);

@@ -80,7 +80,7 @@ export function HowToUse({
   const lgSteps = desktopSteps ?? steps;
   const sectionClass = [
     "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8",
-    className ? className : "mt-15",
+    className ? className : "mt-8",
   ].join(" ");
   return (
     <section className={sectionClass}>

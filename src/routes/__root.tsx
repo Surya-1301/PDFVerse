@@ -22,6 +22,7 @@ import { useEffect, useRef } from "react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { UpdateChecker } from "@/components/site/UpdateChecker";
+import { NativeAppBridge } from "@/components/site/NativeAppBridge";
 import ThemeProvider from "@/components/theme/ThemeProvider";
 
 // Routes where the global site header is hidden (immersive workspaces).
@@ -566,6 +567,7 @@ function RootComponentInner({
             </main>
 
             <Footer />
+            <NativeAppBridge />
             <UpdateChecker />
           </div>
         </QueryClientProvider>

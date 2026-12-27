@@ -500,7 +500,7 @@ function PdfToolPage() {
         <HowToUse
           title={`How to use ${title}`}
           subtitle=""
-          className="mt-15 !px-0"
+          className="mt-8 !px-0"
           
           steps={
             isCompare

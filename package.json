@@ -35,8 +35,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3",
-    "tesseract.js": "^6.0.1",
-    "vite-tsconfig-paths": "^6.0.2"
+    "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

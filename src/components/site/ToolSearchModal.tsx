@@ -29,14 +29,22 @@ export default function ToolSearchModal({ open, onClose }: ToolSearchModalProps)
     }
   }, [open]);
 
-  // close on Escape
+  // close on Escape or Android hardware back button
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
+    const onBack = (e: Event) => {
+      e.preventDefault();
+      onClose();
+    };
     window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("pdfverse:android-back", onBack);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      window.removeEventListener("pdfverse:android-back", onBack);
+    };
   }, [open, onClose]);
 
   // close on backdrop click
