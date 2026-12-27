@@ -7,7 +7,7 @@
 
 ![PDFVerse Home](public/og.png)
 
-**Free online PDF editor & 46-tool PDF suite — edit, organize, convert, compress, protect, sign, OCR, summarize, translate, smart rename, and chat with PDFs right in your browser.**
+**Free online PDF editor & 43-tool PDF suite — edit, organize, convert, compress, protect, sign, OCR, summarize, translate, smart rename, and chat with PDFs right in your browser.**
 
 No sign-up. No watermarks on output. Most tools run 100% locally on your device, so your documents never leave your computer.
 
@@ -21,7 +21,7 @@ No sign-up. No watermarks on output. Most tools run 100% locally on your device,
 
 ---
 
-## Design & UX — Apple Fluid UI
+## Design & UX
 
 PDFVerse is crafted with an **Apple Fluid UI** design system:
 
@@ -37,18 +37,18 @@ PDFVerse is crafted with an **Apple Fluid UI** design system:
 
 ![PDFVerse Download](public/screenshots/app.png)
 
-PDFVerse is also available as a native Android app — all 46 tools wrapped with **Capacitor 8**.
+PDFVerse is also available as a native Android app — all 43 tools wrapped with **Capacitor 8**.
 
 📥 **Download:** https://downloadpdfverse.dpdns.org
 
 - Free forever, no account needed
 - Most tools work fully offline on your device
-- **In-app APK updater** (`PDFVerseUpdater`): checks GitHub releases (including same-version rebuilt assets), verifies the `.sha256` checksum, shows download progress, and launches the Android installer in-app
+- **In-app APK updater** (`PDFVerseUpdater`): checks GitHub releases (including same-version rebuilt assets), verifies optional `.sha256` checksums when provided, shows download progress, and launches the Android installer in-app
 - **OS Share Target & "Open with PDFVerse"** (`PDFVerseShareTarget`): share or open PDFs and images straight from Files, WhatsApp, or Gallery into the editor or tools
 - **Deep links**: `https://pdfverse.site/...` App Links and `pdfverse://` URLs open directly inside the app
 - **Native download notifications**: background blob saving with quick **Open** and **Delete** (trash) actions (`DownloadActionReceiver`)
 - **Hardware back button handling**: dismisses open modals/search cleanly and prompts before leaving the PDF Editor with unsaved edits
-- Every release ships as `Pdfverse-v<version>.apk` with a matching `.sha256` checksum
+- Every release ships as `Pdfverse-v<version>.apk`
 - Signed release APK builds supported via GitHub Secrets (`ANDROID_KEYSTORE_*`)
 - New releases are published on the [GitHub releases page](https://github.com/Surya-1301/PDFVerse/releases) — the download page always points to the latest APK
 
@@ -56,7 +56,7 @@ PDFVerse is also available as a native Android app — all 46 tools wrapped with
 
 ---
 
-## Features (46 Tools)
+## Features (43 Tools)
 
 Every tool has its own dedicated page with step-by-step instructions, FAQs, and related tools.
 
@@ -192,6 +192,7 @@ PDFVerse/
 │  │  ├─ pdfTools.ts           # Catalog of all PDF tools
 │  │  ├─ pdfEditorLaunch.ts    # Landing-to-editor & share-target file handoff
 │  │  ├─ native.ts             # Capacitor native helpers
+│  │  ├─ nativePlugins.ts      # Singleton-cached native plugin registrations
 │  │  └─ toolFaqs.ts           # Per-tool FAQ content
 │  ├─ router.tsx / client.tsx / start.ts / server.ts
 │  └─ styles.css               # Apple Fluid UI tokens, Liquid Glass & themes
