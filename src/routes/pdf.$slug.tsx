@@ -82,7 +82,7 @@ export const Route = createFileRoute("/pdf/$slug")({
     const title =
       `${loaderData.title} Online — Free PDF Tool | PDFVerse`;
     const url =
-      `https://pdfverse.site/pdf/${loaderData.slug}`;
+      `https://pdfverse.site/pdf/${loaderData.slug}/`;
     const image =
       "https://pdfverse.site/og-image.png";
 

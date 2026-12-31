@@ -24,7 +24,7 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:type", content: "website" },
       {
         property: "og:url",
-        content: "https://pdfverse.site/blog",
+        content: "https://pdfverse.site/blog/",
       },
       {
         property: "og:image",
@@ -46,8 +46,8 @@ export const Route = createFileRoute("/blog/")({
       },
     ],
     links: [
-      { rel: "canonical", href: "https://pdfverse.site/blog" },
-      { rel: "alternate", hrefLang: "en", href: "https://pdfverse.site/blog" },
+      { rel: "canonical", href: "https://pdfverse.site/blog/" },
+      { rel: "alternate", hrefLang: "en", href: "https://pdfverse.site/blog/" },
     ],
     scripts: [
       {
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/blog/")({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           name: "PDFVerse Blog",
-          url: "https://pdfverse.site/blog",
+          url: "https://pdfverse.site/blog/",
           description:
             "Free guides and how-tos for PDF tasks: merge, split, compress, protect, convert and organize PDF files.",
         }),

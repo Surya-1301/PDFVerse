@@ -1,2 +1,2 @@
-https://www.pdfverse.site/* https://pdfverse.site/:splat 301
+# Configure www-to-apex in Cloudflare Bulk Redirects; Pages redirects cannot match domains.
 /* /index.html 200

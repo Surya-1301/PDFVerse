@@ -8,7 +8,7 @@
       (function() {
         try {
           var p = window.location.pathname;
-          if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+          if (p !== '/' && !p.endsWith('/')) p += '/';
           var link = document.querySelector('link[rel="canonical"]');
           if (!link) {
             link = document.createElement('link');

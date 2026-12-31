@@ -4,7 +4,7 @@ import { Crop, Download, FileText, PenLine, Upload } from "lucide-react";
 import PdfEditor from "@/components/editor/PdfEditor";
 import { HowToUse } from "@/components/site/HowToUse";
 
-const EDITOR_URL = "https://pdfverse.site/pdf-editor";
+const EDITOR_URL = "https://pdfverse.site/pdf-editor/";
 const EDITOR_IMAGE = "https://pdfverse.site/og-image.png";
 
 const editorJsonLd = {

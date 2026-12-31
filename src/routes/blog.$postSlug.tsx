@@ -36,7 +36,7 @@ export const Route = createFileRoute("/blog/$postSlug")({
     }
 
     const { post } = loaderData;
-    const url = `https://pdfverse.site/blog/${post.slug}`;
+    const url = `https://pdfverse.site/blog/${post.slug}/`;
     const image = "https://pdfverse.site/og-image.png";
 
     // Format ISO date -> 2026-09-13 renders as September 13, 2026
@@ -82,7 +82,7 @@ export const Route = createFileRoute("/blog/$postSlug")({
           "@type": "ListItem",
           position: 2,
           name: "Blog",
-          item: "https://pdfverse.site/blog",
+          item: "https://pdfverse.site/blog/",
         },
         {
           "@type": "ListItem",
